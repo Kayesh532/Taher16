@@ -521,18 +521,19 @@
       });
 
       const activeTenants = state.tenants.filter(t => t.status !== 'vacant').length;
-      const kpis = [
-        ['মোট বাড়ি সংখ্যা', state.houses.length, 'একাধিক শিট'],
-        ['মোট ভাড়াটিয়া সংখ্যা', state.tenants.length, 'ফর্ম তালিকা'],
-        ['সক্রিয় ভাড়াটিয়া', activeTenants, 'চলমান'],
-        ['সর্ব মোট ভাড়া', '৳' + totalRent.toLocaleString('bn-BD'), 'বিল বাদে মূল ভাড়া'],
-        ['বাসা খালির সংখ্যা', vacantRooms, 'হাইলাইট/খালি'],
-        ['বাসা খালির পরিমাণ', '৳' + vacantAmount.toLocaleString('bn-BD'), 'আনুমানিক'],
-        ['চলতি সর্বমোট', '৳' + (totalRent + totalGas + totalGarbage + totalElectric).toLocaleString('bn-BD'), 'মূল + গ্যাস + ময়লা + বিদ্যুৎ']
-      ];,
-      ['মোট আদায়', '৳' + totalPaid.toLocaleString('bn-BD'), 'চলতি মাসে জমা'],
-        ['মোট বকেয়া', '৳' + totalDue.toLocaleString('bn-BD'), 'এখনো পাওনা']
-      document.getElementById('kpiGrid').innerHTML = kpis.map(([label, val, sub]) => `
+      const kpis = 
+const kpis = [
+  ['মোট বাড়ি সংখ্যা', state.houses.length, 'একাধিক শিট'],
+  ['মোট ভাড়াটিয়া সংখ্যা', state.tenants.length, 'ফর্ম তালিকা'],
+  ['সক্রিয় ভাড়াটিয়া', activeTenants, 'চলমান'],
+  ['সর্ব মোট ভাড়া', '৳' + totalRent.toLocaleString('bn-BD'), 'বিল বাদে মূল ভাড়া'],
+  ['বাসা খালির সংখ্যা', vacantRooms, 'হাইলাইট/খালি'],
+  ['বাসা খালির পরিমাণ', '৳' + vacantAmount.toLocaleString('bn-BD'), 'আনুমানিক'],
+  ['চলতি সর্বমোট', '৳' + (totalRent + totalGas + totalGarbage + totalElectric).toLocaleString('bn-BD'), 'মূল + গ্যাস + ময়লা + বিদ্যুৎ'],
+  ['মোট আদায়', '৳' + totalPaid.toLocaleString('bn-BD'), 'চলতি মাসে জমা'],
+  ['মোট বকেয়া', '৳' + totalDue.toLocaleString('bn-BD'), 'এখনো পাওনা']
+];
+ = kpis.map(([label, val, sub]) => `
         <button class="kpi-card" onclick="switchTab('sheets')">
           <div class="kpi-label">${label}</div>
           <div class="kpi-value">${val}</div>
