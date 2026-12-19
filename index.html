@@ -176,7 +176,15 @@
     <section id="panel-dashboard" class="panel active">
       <div class="controls">
         <label><strong>মাস:</strong></label>
-        <select id="monthSelect" onchange="changeMonth(this.value)">
+        <select id="
+<label><strong>মাস:</strong></label>
+<select id="monthSelect" onchange="changeMonth(this.value)">
+</select>
+
+<label><strong>বছর:</strong></label>
+<select id="yearSelect" onchange="changeYear(this.value)">
+</select>
+
           <option value="জানুয়ারি">জানুয়ারি</option>
           <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
           <option value="মার্চ">মার্চ</option>
@@ -337,6 +345,27 @@
     const STORAGE_KEY = 'basa_vara_pwa_v1';
     const ROW_COUNT = 140;
     const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+
+function getMonthKey(month, year) {
+  return month + '-' + year;
+}
+
+function changeYear(year) {
+  state.year = Number(year);
+  state.month = getMonthKey(
+    state.selectedMonth || MONTHS[new Date().getMonth()],
+    state.year
+  );
+  saveState();
+  renderAll();
+}
+
+function changeMonth(month) {
+  state.selectedMonth = month;
+  state.month = getMonthKey(month, state.year);
+  saveState();
+  renderAll();
+}
 
     let deferredPrompt = null;
     let currentPhotoData = '';
