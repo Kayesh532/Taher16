@@ -424,7 +424,9 @@ function changeMonth(month) {
       h1Rows[7] = { sl:8, room:'108', tenantName:'বিকাশ অফিস', phone:'', rent:0, gas:0, garbage:0, electric:0, prevDue:0, paid:0, duePaidNote:'খালি/অফিস', highlight:true, custom:{} };
 
       const state = {
-        month: MONTHS[new Date().getMonth()] || 'জানুয়ারি',
+        month: getMonthKey(MONTHS[new Date().getMonth()] || 'জানুয়ারি', new Date().getFullYear()),
+selectedMonth: MONTHS[new Date().getMonth()] || 'জানুয়ারি',
+year: new Date().getFullYear(),
         activeHouseId: 'h1',
         houses: [
           { id: 'h1', name: 'বাড়ি ১ (মেইন)', customCols: [] },
