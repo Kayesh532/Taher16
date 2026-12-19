@@ -803,8 +803,7 @@
         const vals = [i+1, r.room, r.tenantName, r.phone, c.rent, c.gas, c.garbage, c.electric, ...customCols.map(col => (r.custom && r.custom[col]) || ''), c.currentTotal, c.prevDue, c.grandTotal, c.paid, c.due, r.duePaidNote || ''];
         lines.push(vals.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
       });
-      const blob = new Blob(['﻿' + lines.join('
-')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `${house.name}_${state.month}_140_rows.csv`;
