@@ -521,7 +521,10 @@
       });
 
       const activeTenants = state.tenants.filter(t => t.status !== 'vacant').length;
-      const kpis = 
+      
+
+const activeTenants = state.tenants.filter(t => t.status !== 'vacant').length;
+
 const kpis = [
   ['মোট বাড়ি সংখ্যা', state.houses.length, 'একাধিক শিট'],
   ['মোট ভাড়াটিয়া সংখ্যা', state.tenants.length, 'ফর্ম তালিকা'],
@@ -533,14 +536,15 @@ const kpis = [
   ['মোট আদায়', '৳' + totalPaid.toLocaleString('bn-BD'), 'চলতি মাসে জমা'],
   ['মোট বকেয়া', '৳' + totalDue.toLocaleString('bn-BD'), 'এখনো পাওনা']
 ];
- = kpis.map(([label, val, sub]) => `
-        <button class="kpi-card" onclick="switchTab('sheets')">
-          <div class="kpi-label">${label}</div>
-          <div class="kpi-value">${val}</div>
-          <div class="kpi-sub">${sub}</div>
-        </button>
-      `).join('');
-    }
+
+document.getElementById('kpiGrid').innerHTML = kpis.map(([label, val, sub]) => `
+  <button class="kpi-card" onclick="switchTab('sheets')">
+    <div class="kpi-label">${label}</div>
+    <div class="kpi-value">${val}</div>
+    <div class="kpi-sub">${sub}</div>
+  </button>
+`).join('');
+}
 
     function openHouseSheet(houseId) {
       state.activeHouseId = houseId;
