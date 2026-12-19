@@ -448,17 +448,44 @@ year: new Date().getFullYear(),
 
     let state = loadState();
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.houses || !parsed.sheets) return defaultState();
-        return parsed;
-      } catch (e) {
-        return defaultState();
-      }
+    
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+
+    const parsed = JSON.parse(raw);
+    if (!parsed.houses || !parsed.sheets) return defaultState();
+
+    const currentYear = new Date().getFullYear();
+
+    if (!parsed.year) {
+      parsed.year = currentYear;
     }
+
+    if (!parsed.selectedMonth) {
+      const oldMonth = parsed.month || MONTHS[new Date().getMonth()];
+      const foundMonth = MONTHS.find(m => oldMonth.startsWith(m));
+      parsed.selectedMonth = foundMonth || MONTHS[new Date().getMonth()];
+    }
+
+    // পুরোনো মাসের তথ্য নতুন মাস-বছরের নামে সংরক্ষণ
+    MONTHS.forEach(m => {
+      const newKey = getMonthKey(m, parsed.year);
+
+      if (parsed.sheets[m] && !parsed.sheets[newKey]) {
+        parsed.sheets[newKey] = parsed.sheets[m];
+      }
+    });
+
+    parsed.month = getMonthKey(parsed.selectedMonth, parsed.year);
+
+    return parsed;
+  } catch (e) {
+    return defaultState();
+  }
+}
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
