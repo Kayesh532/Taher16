@@ -559,8 +559,29 @@ function loadState() {
     }
 
     function renderDashboard() {
-      document.getElementById('monthSelect').value = state.month;
-      let totalRent = 0, totalGas = 0, totalGarbage = 0, totalElectric = 0, totalPaid = 0, totalDue = 0;
+      
+      let totalRentconst monthSelect = document.getElementById('monthSelect');
+if (monthSelect) {
+  monthSelect.value = state.selectedMonth;
+}
+
+const yearSelect = document.getElementById('yearSelect');
+if (yearSelect) {
+  const currentYear = new Date().getFullYear();
+  const startYear = Math.min(currentYear - 5, Number(state.year) - 1);
+  const endYear = Math.max(currentYear + 5, Number(state.year) + 1);
+
+  yearSelect.innerHTML = '';
+
+  for (let y = startYear; y <= endYear; y++) {
+    const option = document.createElement('option');
+    option.value = y;
+    option.textContent = y;
+    yearSelect.appendChild(option);
+  }
+
+  yearSelect.value = String(state.year);
+} = 0, totalGas = 0, totalGarbage = 0, totalElectric = 0, totalPaid = 0, totalDue = 0;
       let activeRooms = 0, vacantRooms = 0, vacantAmount = 0;
 
       const tbody = document.getElementById('houseSummaryBody');
