@@ -569,7 +569,7 @@ function ensureSheet(month, houseId) {
       if (!name || !name.trim()) return;
       const id = 'h_' + Date.now();
       state.houses.push({ id, name: name.trim(), customCols: [] });
-      MONTHS.forEach(m => { ensureSheet(m, id); });
+      ensureSheet(state.month, id);
       state.activeHouseId = id;
       saveState();
       renderAll();
