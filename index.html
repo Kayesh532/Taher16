@@ -485,11 +485,12 @@ function changeMonth(month) {
       renderAll();
     }
 
-    function changeMonth(m) {
-      state.month = m;
-      saveState();
-      renderAll();
-    }
+    function changeYear(year) {
+  state.year = Number(year);
+  state.month = getMonthKey(state.selectedMonth, state.year);
+  saveState();
+  renderAll();
+}
 
     function addHousePrompt() {
       const name = prompt('নতুন বাড়ির নাম লিখুন:');
