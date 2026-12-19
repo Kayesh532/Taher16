@@ -438,11 +438,11 @@ year: new Date().getFullYear(),
         sheets: {}
       };
       MONTHS.forEach(m => {
-        state.sheets[m] = {
-          h1: JSON.parse(JSON.stringify(h1Rows)),
-          h2: createEmptyRows()
-        };
-      });
+  state.sheets[getMonthKey(m, state.year)] = {
+    h1: JSON.parse(JSON.stringify(h1Rows)),
+    h2: createEmptyRows()
+  };
+});
       return state;
     }
 
