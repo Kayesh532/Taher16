@@ -529,8 +529,9 @@
         ['বাসা খালির সংখ্যা', vacantRooms, 'হাইলাইট/খালি'],
         ['বাসা খালির পরিমাণ', '৳' + vacantAmount.toLocaleString('bn-BD'), 'আনুমানিক'],
         ['চলতি সর্বমোট', '৳' + (totalRent + totalGas + totalGarbage + totalElectric).toLocaleString('bn-BD'), 'মূল + গ্যাস + ময়লা + বিদ্যুৎ']
-      ];
-
+      ];,
+      ['মোট আদায়', '৳' + totalPaid.toLocaleString('bn-BD'), 'চলতি মাসে জমা'],
+        ['মোট বকেয়া', '৳' + totalDue.toLocaleString('bn-BD'), 'এখনো পাওনা']
       document.getElementById('kpiGrid').innerHTML = kpis.map(([label, val, sub]) => `
         <button class="kpi-card" onclick="switchTab('sheets')">
           <div class="kpi-label">${label}</div>
