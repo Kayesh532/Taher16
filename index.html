@@ -357,7 +357,7 @@ function changeMonth(month) {
   renderAll();
 }
 
-    let deferredPrompt = null;
+    
     let currentPhotoData = '';
     let tenantPage = 1;
     const TENANT_PAGE_SIZE = 25;
@@ -1065,10 +1065,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
   document.getElementById('installBtn').style.display = 'inline-flex';
 });
 
-window.addEventListener('appinstalled', () => {
-  deferredPrompt = null;
-  document.getElementById('installBtn').style.display = 'none';
-});
+
     async function installPWA() {
   if (!deferredPrompt) {
     alert('এখন ইনস্টল করা যাচ্ছে না। Chrome মেনু থেকে Install app চেষ্টা করুন।');
