@@ -730,7 +730,7 @@ function ensureSheet(month, houseId) {
 
   const kpis = [
     ['মোট বাড়ি সংখ্যা', (Array.isArray(state.houses) ? state.houses.length : 0).toLocaleString('bn-BD'), 'একাধিক শিট'],
-    ['মোট ভাড়াটিয়া সংখ্যা', state.tenants.length, 'ফর্ম তালিকা'],
+    ['মোট ভাড়াটিয়া সংখ্যা', (Array.isArray(state.tenants) ? state.tenants.length : 0).toLocaleString('bn-BD'), 'ফর্ম তালিকা'],
     ['সক্রিয় ভাড়াটিয়া', activeTenants, 'চলমান'],
     ['সর্ব মোট ভাড়া', '৳' + totalRent.toLocaleString('bn-BD'), 'বিল বাদে মূল ভাড়া'],
     ['বাসা খালির সংখ্যা', vacantRooms, 'হাইলাইট/খালি'],
