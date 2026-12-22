@@ -671,19 +671,21 @@ function ensureSheet(month, houseId) {
     let hElectric = 0;
     let hPaid = 0;
     let hDue = 0;
-    let activeTenants = 0;
+    let hActive = 0;
+    let hVacant = 0;
 
     rows.forEach(r => {
       const c = computeRow(r);
       const hasTenant = (r.tenantName || '').trim().length > 0;
 
       if (hasTenant && !r.highlight) {
-        hActive++;
-        hRent += c.rent;
-      } else if (r.highlight || (!hasTenant && c.rent > 0)) {
-        hVacant++;
-        vacantAmount += c.rent;
-      }
+  hActive++;
+  activeTenants++;
+  hRent += c.rent;
+} else if (r.highlight || (!hasTenant && c.rent > 0)) {
+  hVacant++;
+  vacantAmount += c.rent;
+}
 
       hGas += c.gas;
       hGarbage += c.garbage;
@@ -1120,12 +1122,6 @@ function deleteHouse(houseId) {
       renderTenants();
       renderSheet();
     }
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('installBtn').style.display = 'inline-flex';
-    });
 let deferredPrompt = null;
 
 window.addEventListener('beforeinstallprompt', (e) => {
