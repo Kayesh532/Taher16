@@ -493,6 +493,7 @@ function loadState() {
 
     
 
+
 function ensureSheet(month, houseId) {
   if (!state.sheets[month]) {
     state.sheets[month] = {};
@@ -505,7 +506,6 @@ function ensureSheet(month, houseId) {
     state.sheets[month][houseId] = createEmptyRows();
   }
 
-  // একই মাসে একই বাড়ির তথ্য দ্বিতীয়বার কপি আটকানো
   if (!state.carryForwardDone) {
     state.carryForwardDone = {};
   }
@@ -547,20 +547,28 @@ function ensureSheet(month, houseId) {
 
         if (!oldRow) return;
 
-        // শুধু খালি তথ্য পূরণ হবে
-        if (!row.tenantName) row.tenantName = oldRow.tenantName || '';
-        if (!row.phone) row.phone = oldRow.phone || '';
-        if (!Number(row.rent)) row.rent = Number(oldRow.rent) || 0;
-        if (!Number(row.gas)) row.gas = Number(oldRow.gas) || 0;
-        if (!Number(row.garbage)) row.garbage = Number(oldRow.garbage) || 0;
+        row.tenantName = oldRow.tenantName || '';
+        row.phone = oldRow.phone || '';
 
-        // বিদ্যুৎ বিল, জমা টাকা ও কাস্টম তথ্য অপরিবর্তিত থাকবে
-        if (!Number(row.prevDue)) {
-          row.prevDue = Math.max(
-            0,
-            Number(computeRow(oldRow).due) || 0
-          );
-        }
+        row.rent = Number(oldRow.rent) || 0;
+        row.gas = Number(oldRow.gas) || 0;
+        row.garbage = Number(oldRow.garbage) || 0;
+
+        // নতুন মাসে বিদ্যুৎ বিল শূন্য
+        row.electric = 0;
+
+        // নতুন মাসে জমা টাকা শূন্য
+        row.paid = 0;
+
+        // আগের মাসের বকেয়া যোগ
+        row.prevDue = Math.max(
+          0,
+          Number(computeRow(oldRow).due) || 0
+        );
+
+        // অন্যান্য নোট ও হাইলাইট নতুন মাসে থাকবে না
+        row.note = '';
+        row.highlight = false;
       });
     }
 
@@ -570,6 +578,7 @@ function ensureSheet(month, houseId) {
 
   return state.sheets[month][houseId];
 }
+
 
     function switchTab(tab) {
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
