@@ -420,37 +420,70 @@ year: new Date().getFullYear(),
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
+
     if (!raw) return defaultState();
 
     const parsed = JSON.parse(raw);
-    if (!parsed.houses || !parsed.sheets) return defaultState();
+
+    if (!parsed.houses || !parsed.sheets) {
+      return defaultState();
+    }
 
     const currentYear = new Date().getFullYear();
 
-    if (!parsed.year) {
-      parsed.year = currentYear;
+    parsed.year = Number(parsed.year) || currentYear;
+
+    if (!Array.isArray(parsed.tenants)) {
+      parsed.tenants = [];
+    }
+
+    if (!Array.isArray(parsed.houses)) {
+      parsed.houses = [];
     }
 
     if (!parsed.selectedMonth) {
-      const oldMonth = parsed.month || MONTHS[new Date().getMonth()];
-      const foundMonth = MONTHS.find(m => oldMonth.startsWith(m));
-      parsed.selectedMonth = foundMonth || MONTHS[new Date().getMonth()];
+      const oldMonth = String(
+        parsed.month || MONTHS[new Date().getMonth()]
+      );
+
+      const foundMonth = MONTHS.find(m =>
+        oldMonth.startsWith(m)
+      );
+
+      parsed.selectedMonth =
+        foundMonth || MONTHS[new Date().getMonth()];
     }
 
-    // পুরোনো মাসের তথ্য নতুন মাস-বছরের নামে সংরক্ষণ
+    // পুরোনো মাসের তথ্য নতুন মাস-বছরের নামে স্থানান্তর
     MONTHS.forEach(m => {
-      state.sheets[getMonthKey(state.selectedMonth, state.year)] = {
-  h1: JSON.parse(JSON.stringify(h1Rows)),
-  h2: createEmptyRows()
-};
+      const oldKey = m;
+      const newKey = getMonthKey(m, parsed.year);
 
-    parsed.month = getMonthKey(parsed.selectedMonth, parsed.year);
+      if (
+        parsed.sheets[oldKey] &&
+        !parsed.sheets[newKey]
+      ) {
+        parsed.sheets[newKey] = parsed.sheets[oldKey];
+      }
+    });
+
+    parsed.month = getMonthKey(
+      parsed.selectedMonth,
+      parsed.year
+    );
+
+    if (!parsed.activeHouseId && parsed.houses.length) {
+      parsed.activeHouseId = parsed.houses[0].id;
+    }
 
     return parsed;
+
   } catch (e) {
+    console.error('লোড করার সমস্যা:', e);
     return defaultState();
   }
 }
+
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
