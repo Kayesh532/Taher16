@@ -749,8 +749,13 @@ function ensureSheet(month, houseId) {
   `).join('');
 }
 
-    function openHouseSheet(houseId)
- function renameHouse(houseId) {
+    function openHouseSheet(houseId){
+  state.activeHouseId = houseId;
+  saveState();
+  switchTab('sheets');
+}
+
+function renameHouse(houseId) {
   const house = state.houses.find(h => h.id === houseId);
   if (!house) return;
 
@@ -761,15 +766,12 @@ function ensureSheet(month, houseId) {
   house.name = newName.trim();
 
   saveState();
-  renderDashboard();
-  populateHouseSelects();
-  renderTenants();
-  renderSheet();
+  renderAll();
 
   showToast('বাড়ির নাম পরিবর্তন হয়েছে');
 }
 
-  function deleteHouse(houseId) {
+function deleteHouse(houseId) {
   const house = state.houses.find(h => h.id === houseId);
   if (!house) return;
 
@@ -778,31 +780,31 @@ function ensureSheet(month, houseId) {
   ).length;
 
   const ok = confirm(
-    '"' + house.name + '" বাড়িটি স্থায়ীভাবে মুছে ফেলবেন?\n\n' +
+    'আপনি কি "' + house.name + '" মুছে ফেলতে চান?\n\n' +
     'সংশ্লিষ্ট ভাড়াটিয়া: ' + linkedTenants +
-    '\nসকল মাসের হিসাবও মুছে যাবে।'
+    '\nএই বাড়ির সব মাসের হিসাবও মুছে যাবে।'
   );
 
   if (!ok) return;
 
-  // বাড়ির তথ্য মুছুন
+  // বাড়ি মুছে ফেলা
   state.houses = state.houses.filter(
     h => h.id !== houseId
   );
 
-  // সংশ্লিষ্ট ভাড়াটিয়া মুছুন
+  // সংশ্লিষ্ট ভাড়াটিয়া মুছে ফেলা
   state.tenants = state.tenants.filter(
     t => t.houseId !== houseId
   );
 
-  // সব মাসের সংশ্লিষ্ট শিট মুছুন
+  // সব মাসের শিট মুছে ফেলা
   Object.keys(state.sheets).forEach(month => {
     if (state.sheets[month]) {
       delete state.sheets[month][houseId];
     }
   });
 
-  // Carry Forward রেকর্ড মুছুন
+  // Carry Forward রেকর্ড মুছে ফেলা
   if (state.carryForwardDone) {
     Object.keys(state.carryForwardDone).forEach(key => {
       if (key.endsWith('_' + houseId)) {
@@ -811,7 +813,7 @@ function ensureSheet(month, houseId) {
     });
   }
 
-  // সক্রিয় বাড়ি পরিবর্তন
+  // সক্রিয় বাড়ি নির্বাচন
   if (state.activeHouseId === houseId) {
     state.activeHouseId = state.houses.length
       ? state.houses[0].id
@@ -819,26 +821,11 @@ function ensureSheet(month, houseId) {
   }
 
   saveState();
-  populateHouseSelects();
-  renderDashboard();
-  renderTenants();
-  renderSheet();
+  renderAll();
 
-  showToast('বাড়ি ও তার সকল হিসাব মুছে ফেলা হয়েছে');
+  showToast('বাড়ি ও সংশ্লিষ্ট হিসাব মুছে ফেলা হয়েছে');
 }
 
-  saveState();
-  populateHouseSelects();
-  renderDashboard();
-  renderTenants();
-  renderSheet();
-
-  showToast('বাড়ি মুছে ফেলা হয়েছে');
-}   {
-      state.activeHouseId = houseId;
-      saveState();
-      switchTab('sheets');
-    }
 
     function populateHouseSelects() {
       const opts = state.houses.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
@@ -1174,6 +1161,9 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
     
     Object.assign(window, {
+      OpenHouseHheet,
+      renameHouse,
+      deleteHouse,
       installPWA,
       exportAllJSON,
       importJSON,
