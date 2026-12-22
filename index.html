@@ -439,12 +439,10 @@ function loadState() {
 
     // পুরোনো মাসের তথ্য নতুন মাস-বছরের নামে সংরক্ষণ
     MONTHS.forEach(m => {
-      const newKey = getMonthKey(m, parsed.year);
-
-      if (parsed.sheets[m] && !parsed.sheets[newKey]) {
-        parsed.sheets[newKey] = parsed.sheets[m];
-      }
-    });
+      state.sheets[getMonthKey(state.selectedMonth, state.year)] = {
+  h1: JSON.parse(JSON.stringify(h1Rows)),
+  h2: createEmptyRows()
+};
 
     parsed.month = getMonthKey(parsed.selectedMonth, parsed.year);
 
