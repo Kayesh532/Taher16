@@ -337,6 +337,34 @@
     </section>
   </main>
 
+<div id="saveBar" style="
+  display:none;
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  z-index:90;
+  background:#ffffff;
+  border-top:2px solid #0f766e;
+  padding:10px 14px;
+  box-shadow:0 -3px 12px rgba(0,0,0,0.12);
+  display:none;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+">
+  <span id="saveStatus" style="font-weight:700;color:#b45309;">
+    পরিবর্তন সেভ করা হয়নি
+  </span>
+  <button
+    class="btn btn-success"
+    onclick="manualSave()"
+    style="min-width:110px;"
+  >
+    💾 সেভ করুন
+  </button>
+</div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -860,9 +888,38 @@ function deleteHouse(houseId) {
       reader.readAsDataURL(file);
     }
 
-    function saveTenant(e) {
-      e.preventDefault();
-      const id = document.getElementById('tenantId').value || ('t_' + Date.now());
+    
+let hasUnsavedChanges = false;
+
+function saveState() {
+  hasUnsavedChanges = true;
+
+  const bar = document.getElementById('saveBar');
+  const status = document.getElementById('saveStatus');
+
+  if (bar) bar.style.display = 'flex';
+  if (status) status.textContent = 'পরিবর্তন সেভ করা হয়নি';
+}
+
+function manualSave() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    hasUnsavedChanges = false;
+
+    const bar = document.getElementById('saveBar');
+    const status = document.getElementById('saveStatus');
+
+    if (bar) bar.style.display = 'none';
+    if (status) status.textContent = 'সেভ হয়েছে';
+
+    showToast('✅ সব তথ্য সফলভাবে সেভ হয়েছে');
+
+  } catch (e) {
+    showToast('❌ সেভ হয়নি! আবার চেষ্টা করুন');
+  }
+}
+
       const obj = {
         id,
         houseId: document.getElementById('tHouse').value,
