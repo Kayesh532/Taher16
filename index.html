@@ -353,15 +353,6 @@
 function getMonthKey(month, year) {
   return month + '-' + year;
 }
- {
-  state.year = Number(year);
-  state.month = getMonthKey(
-    state.selectedMonth || MONTHS[new Date().getMonth()],
-    state.year
-  );
-  saveState();
-  renderAll();
-}
 
 function changeMonth(month) {
   state.selectedMonth = month;
