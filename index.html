@@ -648,14 +648,15 @@ function ensureSheet(month, houseId) {
   }
 
   let totalRent = 0;
-  let totalGas = 0;
-  let totalGarbage = 0;
-  let totalElectric = 0;
-  let totalPaid = 0;
-  let totalDue = 0;
-  let activeRooms = 0;
-  let vacantRooms = 0;
-  let vacantAmount = 0;
+let totalGas = 0;
+let totalGarbage = 0;
+let totalElectric = 0;
+let totalPaid = 0;
+let totalDue = 0;
+let activeRooms = 0;
+let activeTenants = 0;
+let vacantRooms = 0;
+let vacantAmount = 0;
 
   const tbody = document.getElementById('houseSummaryBody');
   tbody.innerHTML = '';
