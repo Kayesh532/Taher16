@@ -625,7 +625,7 @@ function ensureSheet(month, houseId) {
   let activeRooms = 0;
   let vacantRooms = 0;
   let vacantAmount = 0;
-
+const tbody = document.getElementById('houseSummaryBody');
 if (monthSelect) {
   monthSelect.value = state.selectedMonth;
 }
