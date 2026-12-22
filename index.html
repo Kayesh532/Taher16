@@ -673,19 +673,6 @@ function ensureSheet(month, houseId) {
     let hDue = 0;
     let activeTenants = 0;
 
-state.houses.forEach(h => {
-  const rows = ensureSheet(state.month, h.id);
-
-  rows.forEach(r => {
-    const hasTenant = (r.tenantName || '').trim().length > 0;
-
-    if (hasTenant && !r.highlight) {
-      activeTenants++;
-    }
-  });
-});
-    let hVacant = 0;
-
     rows.forEach(r => {
       const c = computeRow(r);
       const hasTenant = (r.tenantName || '').trim().length > 0;
