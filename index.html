@@ -172,61 +172,38 @@
   </nav>
 
   <main class="container">
-    <!-- DASHBOARD -->
-    <section id="panel-dashboard" class="panel active">
-      
-        <label><
-<div class="controls">
-  <label><strong>মাস:</strong></label>
-  <select id="monthSelect" onchange="changeMonth(this.value)">
-    <option value="জানুয়ারি">জানুয়ারি</option>
-    <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
-    <option value="মার্চ">মার্চ</option>
-    <option value="এপ্রিল">এপ্রিল</option>
-    <option value="মে">মে</option>
-    <option value="জুন">জুন</option>
-    <option value="জুলাই">জুলাই</option>
-    <option value="আগস্ট">আগস্ট</option>
-    <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
-    <option value="অক্টোবর">অক্টোবর</option>
-    <option value="নভেম্বর">নভেম্বর</option>
-    <option value="ডিসেম্বর">ডিসেম্বর</option>
-  </select>
+  <!-- DASHBOARD -->
+<section id="panel-dashboard" class="panel">
 
-  <label><strong>বছর:</strong></label>
-  <select id="yearSelect" onchange="changeYear(this.value)">
-  </select>
+  <div class="controls">
+    <label><strong>মাস:</strong></label>
 
-  <button class="btn btn-primary" onclick="addHousePrompt()">
-    + নতুন বাড়ি যোগ
-  </button>
-</div>
->মাস:</strong></label>
-        <select id="
+    <select id="monthSelect" onchange="changeMonth(this.value)">
+      <option value="জানুয়ারি">জানুয়ারি</option>
+      <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
+      <option value="মার্চ">মার্চ</option>
+      <option value="এপ্রিল">এপ্রিল</option>
+      <option value="মে">মে</option>
+      <option value="জুন">জুন</option>
+      <option value="জুলাই">জুলাই</option>
+      <option value="আগস্ট">আগস্ট</option>
+      <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
+      <option value="অক্টোবর">অক্টোবর</option>
+      <option value="নভেম্বর">নভেম্বর</option>
+      <option value="ডিসেম্বর">ডিসেম্বর</option>
+    </select>
 
-<select id="monthSelect" onchange="changeMonth(this.value)">
-</select>
+    <label><strong>বছর:</strong></label>
 
-<label><strong>বছর:</strong></label>
-        
-<select id="yearSelect" onchange="changeYear(this.value)">
-</select>
+    <select id="yearSelect" onchange="changeYear(this.value)">
+    </select>
 
-          <option value="জানুয়ারি">জানুয়ারি</option>
-          <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
-          <option value="মার্চ">মার্চ</option>
-          <option value="এপ্রিল">এপ্রিল</option>
-          <option value="মে">মে</option>
-          <option value="জুন">জুন</option>
-          <option value="জুলাই">জুলাই</option>
-          <option value="আগস্ট">আগস্ট</option>
-          <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
-          <option value="অক্টোবর">অক্টোবর</option>
-          <option value="নভেম্বর">নভেম্বর</option>
-          <option value="ডিসেম্বর">ডিসেম্বর</option>
-        </select>
-        <button class="btn btn-primary" onclick="addHousePrompt()">+ নতুন বাড়ি যোগ</button>
-      </div>
+    <button class="btn btn-primary" onclick="addHousePrompt()">
+      + নতুন বাড়ি যোগ
+    </button>
+  </div>
+</section>
+
 
       <div class="kpi-grid" id="kpiGrid"></div>
 
