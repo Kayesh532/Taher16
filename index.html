@@ -920,38 +920,47 @@ function manualSave() {
   }
 }
 
-      const obj = {
-        id,
-        houseId: document.getElementById('tHouse').value,
-        room: document.getElementById('tRoom').value.trim(),
-        name: document.getElementById('tName').value.trim(),
-        phone: document.getElementById('tPhone').value.trim(),
-        gender: document.getElementById('tGender').value,
-        father: document.getElementById('tFather').value.trim(),
-        mother: document.getElementById('tMother').value.trim(),
-        religion: document.getElementById('tReligion').value,
-        nationality: document.getElementById('tNationality').value.trim() || 'বাংলাদেশী',
-        marital: document.getElementById('tMarital').value,
-        village: document.getElementById('tVillage').value.trim(),
-        post: document.getElementById('tPost').value.trim(),
-        union: document.getElementById('tUnion').value.trim(),
-        upazila: document.getElementById('tUpazila').value.trim(),
-        district: document.getElementById('tDistrict').value.trim(),
-        nid: document.getElementById('tNid').value.trim(),
-        family: Number(document.getElementById('tFamily').value) || 1,
-        moveIn: document.getElementById('tMoveIn').value,
-        status: document.getElementById('tStatus').value,
-        photo: currentPhotoData
-      };
-      const idx = state.tenants.findIndex(t => t.id === id);
-      if (idx >= 0) state.tenants[idx] = obj;
-      else state.tenants.unshift(obj);
-      saveState();
-      resetTenantForm();
-      renderDashboard();
-      renderTenants();
-      showToast('ভাড়াটিয়া সংরক্ষিত হয়েছে');
-    }
+        
+function saveTenant(event) {
+  event.preventDefault();
+
+  const id = document.getElementById('tenantId').value || ('t_' + Date.now());
+
+  const obj = {
+    id,
+    houseId: document.getElementById('tHouse').value,
+    room: document.getElementById('tRoom').value.trim(),
+    name: document.getElementById('tName').value.trim(),
+    phone: document.getElementById('tPhone').value.trim(),
+    gender: document.getElementById('tGender').value,
+    father: document.getElementById('tFather').value.trim(),
+    mother: document.getElementById('tMother').value.trim(),
+    religion: document.getElementById('tReligion').value,
+    nationality: document.getElementById('tNationality').value.trim() || 'বাংলাদেশী',
+    marital: document.getElementById('tMarital').value,
+    village: document.getElementById('tVillage').value.trim(),
+    post: document.getElementById('tPost').value.trim(),
+    union: document.getElementById('tUnion').value.trim(),
+    upazila: document.getElementById('tUpazila').value.trim(),
+    district: document.getElementById('tDistrict').value.trim(),
+    nid: document.getElementById('tNid').value.trim(),
+    family: Number(document.getElementById('tFamily').value) || 1,
+    moveIn: document.getElementById('tMoveIn').value,
+    status: document.getElementById('tStatus').value,
+    photo: currentPhotoData
+  };
+
+  const idx = state.tenants.findIndex(t => t.id === id);
+  if (idx >= 0) state.tenants[idx] = obj;
+  else state.tenants.unshift(obj);
+
+  saveState();
+  resetTenantForm();
+  renderDashboard();
+  renderTenants();
+  showToast('ভাড়াটিয়ার তথ্য যোগ হয়েছে—এখন সেভ করুন');
+}
+
 
     function resetTenantForm() {
       document.getElementById('tenantForm').reset();
