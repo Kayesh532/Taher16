@@ -465,6 +465,7 @@ function loadState() {
     }
 
     
+
 function ensureSheet(month, houseId) {
   if (!state.sheets[month]) {
     state.sheets[month] = {};
@@ -476,44 +477,52 @@ function ensureSheet(month, houseId) {
   ) {
     const newRows = createEmptyRows();
 
-    const monthName = state.selectedMonth || MONTHS[new Date().getMonth()];
-    const year = Number(state.year) || new Date().getFullYear();
+    const parts = String(month).split('-');
+    const monthName = parts.slice(0, -1).join('-');
+    const year = Number(parts[parts.length - 1]) || Number(state.year);
 
     let monthIndex = MONTHS.indexOf(monthName);
-    let previousYear = year;
-    monthIndex--;
 
-    if (monthIndex < 0) {
-      monthIndex = 11;
-      previousYear--;
-    }
+    if (monthIndex >= 0) {
+      monthIndex--;
+      let previousYear = year;
 
-    const previousMonthKey = getMonthKey(
-      MONTHS[monthIndex],
-      previousYear
-    );
+      if (monthIndex < 0) {
+        monthIndex = 11;
+        previousYear--;
+      }
 
-    const previousRows =
-      state.sheets[previousMonthKey]?.[houseId];
+      const previousMonthKey = getMonthKey(
+        MONTHS[monthIndex],
+        previousYear
+      );
 
-    if (Array.isArray(previousRows)) {
-      newRows.forEach(row => {
-        const oldRow = previousRows.find(
-          old => String(old.room) === String(row.room)
-        );
+      const previousRows =
+        state.sheets[previousMonthKey]?.[houseId];
 
-        if (oldRow) {
-          const oldDue = Number(computeRow(oldRow).due) || 0;
-          row.prevDue = Math.max(0, oldDue);
-        }
-      });
+      if (Array.isArray(previousRows)) {
+        newRows.forEach(row => {
+          const oldRow = previousRows.find(
+            old => String(old.room) === String(row.room)
+          );
+
+          if (oldRow) {
+            row.prevDue = Math.max(
+              0,
+              Number(computeRow(oldRow).due) || 0
+            );
+          }
+        });
+      }
     }
 
     state.sheets[month][houseId] = newRows;
+    saveState();
   }
 
   return state.sheets[month][houseId];
 }
+
 
     function switchTab(tab) {
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
