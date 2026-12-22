@@ -769,8 +769,7 @@ function ensureSheet(month, houseId) {
   showToast('বাড়ির নাম পরিবর্তন হয়েছে');
 }
 
-
-function deleteHouse(houseId) {
+  function deleteHouse(houseId) {
   const house = state.houses.find(h => h.id === houseId);
   if (!house) return;
 
@@ -778,25 +777,55 @@ function deleteHouse(houseId) {
     t => t.houseId === houseId
   ).length;
 
-  const confirmDelete = confirm(
-    'আপনি কি "' + house.name + '" বাড়িটি মুছে ফেলতে চান?\n\n' +
-    'এই বাড়ির সঙ্গে যুক্ত ভাড়াটিয়া সংখ্যা: ' + linkedTenants +
-    '\nবাড়ি মুছলে সংশ্লিষ্ট ভাড়াটিয়ার তথ্যও মুছে যাবে।'
+  const ok = confirm(
+    '"' + house.name + '" বাড়িটি স্থায়ীভাবে মুছে ফেলবেন?\n\n' +
+    'সংশ্লিষ্ট ভাড়াটিয়া: ' + linkedTenants +
+    '\nসকল মাসের হিসাবও মুছে যাবে।'
   );
 
-  if (!confirmDelete) return;
+  if (!ok) return;
 
-  state.houses = state.houses.filter(h => h.id !== houseId);
+  // বাড়ির তথ্য মুছুন
+  state.houses = state.houses.filter(
+    h => h.id !== houseId
+  );
 
+  // সংশ্লিষ্ট ভাড়াটিয়া মুছুন
   state.tenants = state.tenants.filter(
     t => t.houseId !== houseId
   );
 
+  // সব মাসের সংশ্লিষ্ট শিট মুছুন
+  Object.keys(state.sheets).forEach(month => {
+    if (state.sheets[month]) {
+      delete state.sheets[month][houseId];
+    }
+  });
+
+  // Carry Forward রেকর্ড মুছুন
+  if (state.carryForwardDone) {
+    Object.keys(state.carryForwardDone).forEach(key => {
+      if (key.endsWith('_' + houseId)) {
+        delete state.carryForwardDone[key];
+      }
+    });
+  }
+
+  // সক্রিয় বাড়ি পরিবর্তন
   if (state.activeHouseId === houseId) {
     state.activeHouseId = state.houses.length
       ? state.houses[0].id
       : '';
   }
+
+  saveState();
+  populateHouseSelects();
+  renderDashboard();
+  renderTenants();
+  renderSheet();
+
+  showToast('বাড়ি ও তার সকল হিসাব মুছে ফেলা হয়েছে');
+}
 
   saveState();
   populateHouseSelects();
