@@ -540,10 +540,28 @@ function ensureSheet(month, houseId) {
           );
 
           if (oldRow) {
+            row.room = oldRow.room || '';
+            row.tenantName = oldRow.tenantName || '';
+            row.phone = oldRow.phone || '';
+
+            row.rent = Number(oldRow.rent) || 0;
+            row.gas = Number(oldRow.gas) || 0;
+            row.garbage = Number(oldRow.garbage) || 0;
+
+            // প্রতি মাসে বিদ্যুৎ বিল নতুন করে বসাবেন
+            row.electric = 0;
+
+            // আগের মাসের বকেয়া স্বয়ংক্রিয়ভাবে যোগ হবে
             row.prevDue = Math.max(
               0,
               Number(computeRow(oldRow).due) || 0
             );
+
+            // নতুন মাসে জমা টাকা শূন্য থাকবে
+            row.paid = 0;
+            row.duePaidNote = '';
+            row.highlight = oldRow.highlight || false;
+            row.custom = {};
           }
         });
       }
