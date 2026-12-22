@@ -1085,7 +1085,11 @@ window.addEventListener('error', function(e) {
     '\nলাইন নম্বর: ' + e.lineno
   );
 });
+    window.addEventListener('load', function() {
+  setTimeout(function() {
     renderAll();
+  }, 300);
+});
 
   </script>
 </body>
