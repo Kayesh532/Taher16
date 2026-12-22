@@ -1161,30 +1161,30 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
     
     Object.assign(window, {
-      OpenHouseHheet,
-      renameHouse,
-      deleteHouse,
-      installPWA,
-      exportAllJSON,
-      importJSON,
-      switchTab,
-      changeMonth,
-      addHousePrompt,
-      addCustomColumn,
-      openHouseSheet,
-      handlePhoto,
-      saveTenant,
-      resetTenantForm,
-      editTenant,
-      deleteTenant,
-      renderTenants,
-      renderSheet,
-      updateCell,
-      updateCustomCell,
-      downloadCurrentCSV,
-      renderAll
-    });
-    window.addEventListener('load', function() {
+  openHouseSheet,
+  renameHouse,
+  deleteHouse,
+  installPWA,
+  exportAllJSON,
+  importJSON,
+  switchTab,
+  changeMonth,
+  addHousePrompt,
+  addCustomColumn,
+  handlePhoto,
+  saveTenant,
+  resetTenantForm,
+  editTenant,
+  deleteTenant,
+  renderTenants,
+  renderSheet,
+  updateCell,
+  updateCustomCell,
+  downloadCurrentCSV,
+  renderAll
+});
+
+window.addEventListener('load', function() {
   setTimeout(function() {
     renderAll();
   }, 300);
