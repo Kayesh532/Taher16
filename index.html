@@ -1057,15 +1057,30 @@ function ensureSheet(month, houseId) {
       deferredPrompt = e;
       document.getElementById('installBtn').style.display = 'inline-flex';
     });
+let deferredPrompt = null;
 
-    function installPWA() {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(() => {
-        deferredPrompt = null;
-        document.getElementById('installBtn').style.display = 'none';
-      });
-    }
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'inline-flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  document.getElementById('installBtn').style.display = 'none';
+});
+    async function installPWA() {
+  if (!deferredPrompt) {
+    alert('এখন ইনস্টল করা যাচ্ছে না। Chrome মেনু থেকে Install app চেষ্টা করুন।');
+    return;
+  }
+
+  deferredPrompt.prompt();
+  const result = await deferredPrompt.userChoice;
+
+  deferredPrompt = null;
+  document.getElementById('installBtn').style.display = 'none';
+}
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
