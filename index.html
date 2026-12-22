@@ -579,8 +579,53 @@ function ensureSheet(month, houseId) {
     }
 
     function renderDashboard() {
-      
-      let totalRentconst monthSelect = document.getElementById('monthSelect');
+
+  const monthSelect = document.getElementById('monthSelect');
+
+  if (monthSelect) {
+    monthSelect.value = state.selectedMonth;
+  }
+
+  const yearSelect = document.getElementById('yearSelect');
+
+  if (yearSelect) {
+    const currentYear = new Date().getFullYear();
+
+    const startYear = Math.min(
+      currentYear - 5,
+      Number(state.year) - 1
+    );
+
+    const endYear = Math.max(
+      currentYear + 5,
+      Number(state.year) + 1
+    );
+
+    yearSelect.innerHTML = '';
+
+    for (let y = startYear; y <= endYear; y++) {
+      const option = document.createElement('option');
+
+      option.value = y;
+      option.textContent = y;
+
+      yearSelect.appendChild(option);
+    }
+
+    yearSelect.value = String(state.year);
+  }
+
+  let totalRent = 0;
+  let totalGas = 0;
+  let totalGarbage = 0;
+  let totalElectric = 0;
+  let totalPaid = 0;
+  let totalDue = 0;
+
+  let activeRooms = 0;
+  let vacantRooms = 0;
+  let vacantAmount = 0;
+
 if (monthSelect) {
   monthSelect.value = state.selectedMonth;
 }
