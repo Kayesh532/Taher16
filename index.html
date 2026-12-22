@@ -1079,7 +1079,12 @@ function ensureSheet(month, houseId) {
       downloadCurrentCSV,
       renderAll
     });
-
+window.addEventListener('error', function(e) {
+  alert(
+    'কোডের সমস্যা: ' + e.message +
+    '\nলাইন নম্বর: ' + e.lineno
+  );
+});
     renderAll();
 
   </script>
