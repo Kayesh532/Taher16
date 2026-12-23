@@ -1130,13 +1130,17 @@ function saveTenant(event) {
       `;
     }
 
-    function updateCell(idx, field, val) {
-      const rows = ensureSheet(state.month, state.activeHouseId);
-      rows[idx][field] = val;
-      saveState();
-      renderSheet();
-      renderDashboard();
-    }
+function updateCell(idx, field, val) {
+  const rows = ensureSheet(state.month, state.activeHouseId);
+  rows[idx][field] = val;
+
+  saveState();
+
+  // ড্যাশবোর্ড আপডেট হবে, কিন্তু পুরো ১৪০ রো নতুন করে তৈরি হবে না
+  renderDashboard();
+}
+
+    
 
     function updateCustomCell(idx, col, val) {
       const rows = ensureSheet(state.month, state.activeHouseId);
