@@ -1116,45 +1116,45 @@ function saveTenant(event) {
 
         const tr = document.createElement('tr');
         if (r.highlight) tr.className = 'row-highlight';
-        tr.innerHTML = `
-          <td class="num row-selector"
+        
+  tr.innerHTML = `
+  <td class="num row-selector"
     onclick="selectSheetRow(${idx})"
     style="cursor:pointer; font-weight:bold; background:#dbeafe;">
     ${idx + 1}
-</td>
-          <td><input class="cell-input" style="width:68px;" value="${r.room || ''}" onchange="updateCell(${idx},'room',this.value)" /></td>
-          <td><input class="cell-input" style="width:130px;" value="${r.tenantName || ''}" onchange="updateCell(${idx},'tenantName',this.value)" /></td>
-          <td><input class="cell-input" style="width:115px;" value="${r.phone || ''}" onchange="updateCell(${idx},'phone',this.value)" /></td>
-          <td><input class="cell-input cell-num" type="text" inputmode="numeric" value="${r.rent ?? ''}" onchange="updateCell(${idx},'rent',Number(this.value)||0)" /></td>
-          <td><input class="cell-input cell-num" type="number" value="${r.gas ?? ''}" onchange="updateCell(${idx},'gas',Number(this.value)||0)" /></td>
-          <td><input class="cell-input cell-num" type="number" value="${r.garbage ?? ''}" onchange="updateCell(${idx},'garbage',Number(this.value)||0)" /></td>
-          <td><input class="cell-input cell-num" type="number" value="${r.paid || ''}" onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
-          ${customCols.map(col => `<td><input class="cell-input" value="${(r.custom && r.custom[col]) || ''}" onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\'")}',this.value)" /></td>`).join('')}
-          <td class="num"><strong>${c.currentTotal.toLocaleString('bn-BD')}</strong></td>
-          <td><input class="cell-input cell-num" type="number" value="${r.electric || ''}" onchange="updateCell(${idx},'electric',Number(this.value)||0)" /></td>
-          <td><input class="cell-input cell-num" type="number" value="${r.prevDue || ''}" onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
-          <td><input class="cell-input" style="width:105px;" value="${r.duePaidNote || ''}" onchange="updateCell(${idx},'duePaidNote',this.value)" /></td>
-          <td><input type="checkbox" ${r.highlight ? 'checked' : ''} onchange="updateCell(${idx},'highlight',this.checked)" /></td>
-        `;
-        tbody.appendChild(tr);
-      });
+  </td>
 
-      document.getElementById('sheetFoot').innerHTML = `
-        <tr class="total-row">
-          <td colspan="4">সর্বমোট (১৪০ রো)</td>
-          <td class="num">${sumRent.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumGas.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumGarbage.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumElectric.toLocaleString('bn-BD')}</td>
-          ${customCols.map(() => `<td>-</td>`).join('')}
-          <td class="num">${sumCurr.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumPrev.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumGrand.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumPaid.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumDue.toLocaleString('bn-BD')}</td>
-          <td colspan="2"></td>
-        </tr>
-      `;
+  <td><input class="cell-input" style="width:68px;" value="${r.room || ''}" onchange="updateCell(${idx},'room',this.value)" /></td>
+
+  <td><input class="cell-input" style="width:130px;" value="${r.tenantName || ''}" onchange="updateCell(${idx},'tenantName',this.value)" /></td>
+
+  <td><input class="cell-input" style="width:115px;" value="${r.phone || ''}" onchange="updateCell(${idx},'phone',this.value)" /></td>
+
+  <td><input class="cell-input cell-num" type="number" value="${r.rent ?? ''}" onchange="updateCell(${idx},'rent',Number(this.value)||0)" /></td>
+
+  <td><input class="cell-input cell-num" type="number" value="${r.gas ?? ''}" onchange="updateCell(${idx},'gas',Number(this.value)||0)" /></td>
+
+  <td><input class="cell-input cell-num" type="number" value="${r.garbage ?? ''}" onchange="updateCell(${idx},'garbage',Number(this.value)||0)" /></td>
+
+  <td><input class="cell-input cell-num" type="number" value="${r.electric ?? ''}" onchange="updateCell(${idx},'electric',Number(this.value)||0)" /></td>
+
+  ${customCols.map(col => `<td><input class="cell-input" value="${(r.custom && r.custom[col]) || ''}" onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\\'")}',this.value)" /></td>`).join('')}
+
+  <td class="num"><strong>${c.currentTotal.toLocaleString('bn-BD')}</strong></td>
+
+  <td><input class="cell-input cell-num" type="number" value="${r.prevDue ?? ''}" onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
+
+  <td class="num"><strong>${c.grandTotal.toLocaleString('bn-BD')}</strong></td>
+
+  <td><input class="cell-input cell-num" type="number" value="${r.paid ?? ''}" onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
+
+  <td class="num"><strong>${c.due.toLocaleString('bn-BD')}</strong></td>
+
+  <td><input class="cell-input" style="width:105px;" value="${r.duePaidNote || ''}" onchange="updateCell(${idx},'duePaidNote',this.value)" /></td>
+
+  <td style="text-align:center;"><input type="checkbox" ${r.highlight ? 'checked' : ''} onchange="updateCell(${idx},'highlight',this.checked)" /></td>
+`;
+
     }
 let selectedSheetRow = -1;
 
