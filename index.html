@@ -1180,14 +1180,14 @@ function renderSheet() {
       <td class="num">${showAmount(c.grandTotal)}</td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.prevDue)}
-        onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
+  value="${zeroBlank(r.prevDue)}"
+  onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
 
-      <td class="num">${showAmount(c.grandTotal)}</td>
+      <td class="num">${showAmount(c.currentTotal)}</td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.paid)}
-        onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
+  value="${zeroBlank(r.paid)}"
+  onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
 
       <td class="num">${showAmount(c.due)}</td>
 
