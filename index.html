@@ -1068,9 +1068,7 @@ function saveTenant(event) {
         <button class="btn btn-outline" ${tenantPage >= totalPages ? 'disabled' : ''} onclick="tenantPage++;renderTenants()">পরের</button>
       `;
     }
-
-    function renderSheet() {
-      
+  
 let selectedSheetRow = -1;
 
 function renderSheet() {
@@ -1143,12 +1141,16 @@ function renderSheet() {
     )) return;
 
     const tr = document.createElement('tr');
+    tr.dataset.rowIndex = idx;
 
     if (r.highlight) tr.className = 'row-highlight';
 
+    tr.onclick = function() {
+      selectSheetRow(idx);
+    };
+
     tr.innerHTML = `
       <td class="num row-selector"
-        onclick="selectSheetRow(${idx})"
         style="cursor:pointer;font-weight:bold;background:#dbeafe;">
         ${idx + 1}
       </td>
@@ -1214,6 +1216,8 @@ function renderSheet() {
     tbody.appendChild(tr);
   });
 
+  selectSheetRow(selectedSheetRow);
+
   document.getElementById('sheetFoot').innerHTML = `
     <tr class="total-row">
       <td colspan="4">সর্বমোট</td>
@@ -1236,28 +1240,33 @@ function selectSheetRow(index) {
   selectedSheetRow = index;
 
   document.querySelectorAll('#sheetBody tr').forEach(row => {
-    row.style.background = '';
+    row.querySelectorAll('td').forEach(td => {
+      td.style.backgroundColor = '';
+    });
   });
 
-  const rows = document.querySelectorAll('#sheetBody tr');
-  const selected = Array.from(rows).find(row =>
-    row.querySelector('.row-selector') &&
-    row.querySelector('.row-selector').textContent.trim() === String(index + 1)
+  const selected = document.querySelector(
+    `#sheetBody tr[data-row-index="${index}"]`
   );
 
   if (selected) {
-    selected.style.background = '#bfdbfe';
+    selected.querySelectorAll('td').forEach(td => {
+      td.style.backgroundColor = '#bfdbfe';
+    });
   }
 }
 
+function updateCell(idx, field, val) {
   const rows = ensureSheet(state.month, state.activeHouseId);
+
+  if (!rows[idx]) return;
+
   rows[idx][field] = val;
 
   saveState();
-
-  // ড্যাশবোর্ড আপডেট হবে, কিন্তু পুরো ১৪০ রো নতুন করে তৈরি হবে না
   renderDashboard();
 }
+
 
     
 
