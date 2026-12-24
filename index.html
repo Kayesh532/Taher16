@@ -764,24 +764,23 @@ let vacantAmount = 0;
     const tr = document.createElement('tr');
 
     tr.innerHTML = `
-      <td>${h.name}</td>
-      <td class="num">${hActive.toLocaleString('bn-BD')}</td>
-      <td class="num">${hVacant.toLocaleString('bn-BD')}</td>
-      <td class="num">${hRent.toLocaleString('bn-BD')}</td>
-      <td class="num">${hGas.toLocaleString('bn-BD')}</td>
-      <td class="num">${hGarbage.toLocaleString('bn-BD')}</td>
-      <td class="num">${hElectric.toLocaleString('bn-BD')}</td>
-      <td class="num">${hPaid.toLocaleString('bn-BD')}</td>
-      <td class="num">${hDue.toLocaleString('bn-BD')}</td>
-
-            <td>
-        <button class="btn btn-primary"
-          onclick="openHouseSheet('${h.id}')">
-          খুলুন
-        </button>
-      </td>
-
-    tbody.appendChild(tr);
+  <td>${h.name}</td>
+  <td class="num">${hActive.toLocaleString('bn-BD')}</td>
+  <td class="num">${hVacant.toLocaleString('bn-BD')}</td>
+  <td class="num">${hRent.toLocaleString('bn-BD')}</td>
+  <td class="num">${hGas.toLocaleString('bn-BD')}</td>
+  <td class="num">${hGarbage.toLocaleString('bn-BD')}</td>
+  <td class="num">${hElectric.toLocaleString('bn-BD')}</td>
+  <td class="num">${hPaid.toLocaleString('bn-BD')}</td>
+  <td class="num">${hDue.toLocaleString('bn-BD')}</td>
+  <td>
+    <button class="btn btn-primary"
+      onclick="openHouseSheet('${h.id}')">
+      খুলুন
+    </button>
+  </td>
+`;
+tbody.appendChild(tr);
 });
 
   const kpis = [
