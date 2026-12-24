@@ -1070,102 +1070,186 @@ function saveTenant(event) {
     }
 
     function renderSheet() {
-      const pills = document.getElementById('housePills');
-      pills.innerHTML = state.houses.map(h => `
-        <button class="house-pill ${h.id === state.activeHouseId ? 'active' : ''}" onclick="openHouseSheet('${h.id}')">${h.name}</button>
-      `).join('');
-
-      const house = state.houses.find(h => h.id === state.activeHouseId) || state.houses[0];
-      if (!house) return;
-      state.activeHouseId = house.id;
-      const customCols = house.customCols || [];
-      const rows = ensureSheet(state.month, house.id);
-      const q = (document.getElementById('sheetSearch').value || '').toLowerCase();
-
-      document.getElementById('sheetHead').innerHTML = `
-        <tr>
-          <th>ক্রমিক</th>
-          <th>রুম নং</th>
-          <th>ভাড়াটিয়া নাম</th>
-          <th>মোবাইল নং</th>
-          <th>বাসা ভাড়া</th>
-          <th>গ্যাস বিল</th>
-          <th>ময়লা বিল</th>
-          <th>বিদ্যুৎ বিল</th>
-          ${customCols.map(c => `<th>${c}</th>`).join('')}
-          <th>চলতি মোট</th>
-          <th>পূর্বের বাকি</th>
-          <th>সর্ব মোট</th>
-          <th>পরিশোধ</th>
-          <th>বাকি</th>
-          <th>বাকি পরিশোধ</th>
-          <th>মার্ক</th>
-        </tr>
-      `;
-
-      let sumRent = 0, sumGas = 0, sumGarbage = 0, sumElectric = 0, sumCurr = 0, sumPrev = 0, sumGrand = 0, sumPaid = 0, sumDue = 0;
-      const tbody = document.getElementById('sheetBody');
-      tbody.innerHTML = '';
-
-      rows.forEach((r, idx) => {
-        const c = computeRow(r);
-        sumRent += c.rent; sumGas += c.gas; sumGarbage += c.garbage; sumElectric += c.electric;
-        sumCurr += c.currentTotal; sumPrev += c.prevDue; sumGrand += c.grandTotal; sumPaid += c.paid; sumDue += c.due;
-
-        if (q && !(String(r.room).toLowerCase().includes(q) || String(r.tenantName).toLowerCase().includes(q))) return;
-
-        const tr = document.createElement('tr');
-        if (r.highlight) tr.className = 'row-highlight';
-        
-  tr.innerHTML = `
-  <td class="num row-selector"
-    onclick="selectSheetRow(${idx})"
-    style="cursor:pointer; font-weight:bold; background:#dbeafe;">
-    ${idx + 1}
-  </td>
-
-  <td><input class="cell-input" style="width:68px;" value="${r.room || ''}" onchange="updateCell(${idx},'room',this.value)" /></td>
-
-  <td><input class="cell-input" style="width:130px;" value="${r.tenantName || ''}" onchange="updateCell(${idx},'tenantName',this.value)" /></td>
-
-  <td><input class="cell-input" style="width:115px;" value="${r.phone || ''}" onchange="updateCell(${idx},'phone',this.value)" /></td>
-
-  <td><input class="cell-input cell-num" type="number" value="${r.rent ?? ''}" onchange="updateCell(${idx},'rent',Number(this.value)||0)" /></td>
-
-  <td><input class="cell-input cell-num" type="number" value="${r.gas ?? ''}" onchange="updateCell(${idx},'gas',Number(this.value)||0)" /></td>
-
-  <td><input class="cell-input cell-num" type="number" value="${r.garbage ?? ''}" onchange="updateCell(${idx},'garbage',Number(this.value)||0)" /></td>
-
-  <td><input class="cell-input cell-num" type="number" value="${r.electric ?? ''}" onchange="updateCell(${idx},'electric',Number(this.value)||0)" /></td>
-
-  ${customCols.map(col => `<td><input class="cell-input" value="${(r.custom && r.custom[col]) || ''}" onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\\'")}',this.value)" /></td>`).join('')}
-
-  <td class="num"><strong>${c.currentTotal.toLocaleString('bn-BD')}</strong></td>
-
-  <td><input class="cell-input cell-num" type="number" value="${r.prevDue ?? ''}" onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
-
-  <td class="num"><strong>${c.grandTotal.toLocaleString('bn-BD')}</strong></td>
-
-  <td><input class="cell-input cell-num" type="number" value="${r.paid ?? ''}" onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
-
-  <td class="num"><strong>${c.due.toLocaleString('bn-BD')}</strong></td>
-
-  <td><input class="cell-input" style="width:105px;" value="${r.duePaidNote || ''}" onchange="updateCell(${idx},'duePaidNote',this.value)" /></td>
-
-  <td style="text-align:center;"><input type="checkbox" ${r.highlight ? 'checked' : ''} onchange="updateCell(${idx},'highlight',this.checked)" /></td>
-`;
-
-    }
+      
 let selectedSheetRow = -1;
+
+function renderSheet() {
+  const pills = document.getElementById('housePills');
+
+  pills.innerHTML = state.houses.map(h => `
+    <button class="house-pill ${h.id === state.activeHouseId ? 'active' : ''}"
+      onclick="openHouseSheet('${h.id}')">${h.name}</button>
+  `).join('');
+
+  const house = state.houses.find(h => h.id === state.activeHouseId) || state.houses[0];
+  if (!house) return;
+
+  state.activeHouseId = house.id;
+
+  const customCols = house.customCols || [];
+  const rows = ensureSheet(state.month, house.id);
+  const q = (document.getElementById('sheetSearch').value || '').toLowerCase();
+
+  document.getElementById('sheetHead').innerHTML = `
+    <tr>
+      <th>ক্রমিক</th>
+      <th>রুম নং</th>
+      <th>ভাড়াটিয়া নাম</th>
+      <th>মোবাইল নং</th>
+      <th>বাসা ভাড়া</th>
+      <th>গ্যাস বিল</th>
+      <th>ময়লা বিল</th>
+      <th>বিদ্যুৎ বিল</th>
+      ${customCols.map(c => `<th>${c}</th>`).join('')}
+      <th>চলতি মোট</th>
+      <th>পূর্বের বাকি</th>
+      <th>সর্ব মোট</th>
+      <th>পরিশোধ</th>
+      <th>বাকি</th>
+      <th>বাকি পরিশোধ</th>
+      <th>মার্ক</th>
+    </tr>
+  `;
+
+  let sumRent = 0;
+  let sumGas = 0;
+  let sumGarbage = 0;
+  let sumElectric = 0;
+  let sumCurr = 0;
+  let sumPrev = 0;
+  let sumGrand = 0;
+  let sumPaid = 0;
+  let sumDue = 0;
+
+  const tbody = document.getElementById('sheetBody');
+  tbody.innerHTML = '';
+
+  rows.forEach((r, idx) => {
+    const c = computeRow(r);
+
+    sumRent += c.rent;
+    sumGas += c.gas;
+    sumGarbage += c.garbage;
+    sumElectric += c.electric;
+    sumCurr += c.currentTotal;
+    sumPrev += c.prevDue;
+    sumGrand += c.grandTotal;
+    sumPaid += c.paid;
+    sumDue += c.due;
+
+    if (q && !(
+      String(r.room).toLowerCase().includes(q) ||
+      String(r.tenantName).toLowerCase().includes(q)
+    )) return;
+
+    const tr = document.createElement('tr');
+
+    if (r.highlight) tr.className = 'row-highlight';
+
+    tr.innerHTML = `
+      <td class="num row-selector"
+        onclick="selectSheetRow(${idx})"
+        style="cursor:pointer;font-weight:bold;background:#dbeafe;">
+        ${idx + 1}
+      </td>
+
+      <td><input class="cell-input" style="width:68px;"
+        value="${r.room || ''}"
+        onchange="updateCell(${idx},'room',this.value)" /></td>
+
+      <td><input class="cell-input" style="width:130px;"
+        value="${r.tenantName || ''}"
+        onchange="updateCell(${idx},'tenantName',this.value)" /></td>
+
+      <td><input class="cell-input" style="width:115px;"
+        value="${r.phone || ''}"
+        onchange="updateCell(${idx},'phone',this.value)" /></td>
+
+      <td><input class="cell-input cell-num" type="number"
+        value="${r.rent ?? ''}"
+        onchange="updateCell(${idx},'rent',Number(this.value)||0)" /></td>
+
+      <td><input class="cell-input cell-num" type="number"
+        value="${r.gas ?? ''}"
+        onchange="updateCell(${idx},'gas',Number(this.value)||0)" /></td>
+
+      <td><input class="cell-input cell-num" type="number"
+        value="${r.garbage ?? ''}"
+        onchange="updateCell(${idx},'garbage',Number(this.value)||0)" /></td>
+
+      <td><input class="cell-input cell-num" type="number"
+        value="${r.electric ?? ''}"
+        onchange="updateCell(${idx},'electric',Number(this.value)||0)" /></td>
+
+      ${customCols.map(col => `
+        <td><input class="cell-input"
+          value="${(r.custom && r.custom[col]) || ''}"
+          onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\\'")}',this.value)" /></td>
+      `).join('')}
+
+      <td class="num"><strong>${c.currentTotal.toLocaleString('bn-BD')}</strong></td>
+
+      <td><input class="cell-input cell-num" type="number"
+        value="${r.prevDue ?? ''}"
+        onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
+
+      <td class="num"><strong>${c.grandTotal.toLocaleString('bn-BD')}</strong></td>
+
+      <td><input class="cell-input cell-num" type="number"
+        value="${r.paid ?? ''}"
+        onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
+
+      <td class="num"><strong>${c.due.toLocaleString('bn-BD')}</strong></td>
+
+      <td><input class="cell-input" style="width:105px;"
+        value="${r.duePaidNote || ''}"
+        onchange="updateCell(${idx},'duePaidNote',this.value)" /></td>
+
+      <td style="text-align:center;">
+        <input type="checkbox" ${r.highlight ? 'checked' : ''}
+          onchange="updateCell(${idx},'highlight',this.checked)" />
+      </td>
+    `;
+
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('sheetFoot').innerHTML = `
+    <tr class="total-row">
+      <td colspan="4">সর্বমোট</td>
+      <td class="num">${sumRent.toLocaleString('bn-BD')}</td>
+      <td class="num">${sumGas.toLocaleString('bn-BD')}</td>
+      <td class="num">${sumGarbage.toLocaleString('bn-BD')}</td>
+      <td class="num">${sumElectric.toLocaleString('bn-BD')}</td>
+      ${customCols.map(() => '<td></td>').join('')}
+      <td class="num">${sumCurr.toLocaleString('bn-BD')}</td>
+      <td class="num">${sumPrev.toLocaleString('bn-BD')}</td>
+      <td class="num">${sumGrand.toLocaleString('bn-BD')}</td>
+      <td class="num">${sumPaid.toLocaleString('bn-BD')}</td>
+      <td class="num">${sumDue.toLocaleString('bn-BD')}</td>
+      <td colspan="2"></td>
+    </tr>
+  `;
+}
 
 function selectSheetRow(index) {
   selectedSheetRow = index;
 
-  document.querySelectorAll('#sheetBody tr').forEach((row, i) => {
-    row.style.background = i === index ? '#bfdbfe' : '';
+  document.querySelectorAll('#sheetBody tr').forEach(row => {
+    row.style.background = '';
   });
+
+  const rows = document.querySelectorAll('#sheetBody tr');
+  const selected = Array.from(rows).find(row =>
+    row.querySelector('.row-selector') &&
+    row.querySelector('.row-selector').textContent.trim() === String(index + 1)
+  );
+
+  if (selected) {
+    selected.style.background = '#bfdbfe';
+  }
 }
-function updateCell(idx, field, val) {
+
   const rows = ensureSheet(state.month, state.activeHouseId);
   rows[idx][field] = val;
 
