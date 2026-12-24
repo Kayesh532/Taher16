@@ -1197,13 +1197,13 @@ function renderSheet() {
           onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\\'")}',this.value)" /></td>
       `).join('')}
 
-      <td class="num"><strong>${showAmount(c.currentTotal)}/strong></td>
+      <td class="num"><strong>${showAmount(c.currentTotal)}</strong></td>
 
       <td><input class="cell-input cell-num" type="number"
         value="${zeroBlank(r.prevDue)}
         onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
 
-      <td class="num"><strong>${c.grandTotal.toLocaleString('bn-BD')}</strong></td>
+      <td class="num"><strong>${showAmount(c.grandTotal)}</strong></td>
 
       <td><input class="cell-input cell-num" type="number"
         value="${zeroBlank(r.paid)}
