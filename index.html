@@ -666,7 +666,7 @@ row.garbage = Number(oldRow.garbage) || '';
       renderSheet();
       showToast('কাস্টম কলাম যুক্ত হয়েছে');
     }
-
+<button class="btn btn-danger" onclick="clearAllMoneyColumns()">সব হিসাব ফাঁকা করুন</button>
     function computeRow(r) {
       const rent = Number(r.rent) || 0;
       const gas = Number(r.gas) || 0;
