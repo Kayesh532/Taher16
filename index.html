@@ -764,7 +764,10 @@ let vacantAmount = 0;
 
   const kpis = [
     ['মোট বাড়ি সংখ্যা', (Array.isArray(state.houses) ? state.houses.length : 0).toLocaleString('bn-BD'), 'একাধিক শিট'],
-    ['মোট রোম সংখ্যা', (Array.isArray(state.tenants) ? state.tenants.length : 0).toLocaleString('bn-BD'), 'ভাড়াটিয়া ফর্ম থেকে'],
+    ['মোট রোম সংখ্যা', state.houses.reduce((total, h) => {
+  const rows = ensureSheet(state.month, h.id);
+  return total + rows.filter(r => String(r.room || '').trim() !== '').length;
+}, 0).toLocaleString('bn-BD'), 'মাসিক হিসাবের রুম নম্বর থেকে'],
     ['সক্রিয় ভাড়াটিয়া', activeTenants.toLocaleString('bn-BD'), 'মাসিক হিসাব থেকে'],
     ['সর্ব মোট ভাড়া', '৳' + totalRent.toLocaleString('bn-BD'), 'বিল বাদে মূল ভাড়া'],
     ['বাসা খালির সংখ্যা', vacantRooms, 'হাইলাইট/খালি'],
