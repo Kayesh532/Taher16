@@ -507,9 +507,30 @@ function loadState() {
 }
 
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
+  function clearAllMoneyColumns() {
+  if (!confirm('সতর্কতা: সব মাসের সব বাড়ির টাকার ঘর ফাঁকা করবেন?')) return;
+
+  Object.values(state.sheets || {}).forEach(monthSheets => {
+    Object.values(monthSheets || {}).forEach(rows => {
+      if (!Array.isArray(rows)) return;
+
+      rows.forEach(row => {
+        row.rent = '';
+        row.gas = '';
+        row.garbage = '';
+        row.electric = '';
+        row.prevDue = '';
+        row.paid = '';
+      });
+    });
+  });
+
+  saveState();
+  renderDashboard();
+  renderSheet();
+
+  showToast('সব মাসের টাকার ঘর ফাঁকা হয়েছে। এবার সেভ করুন।');
+}
 
     function showToast(msg) {
       const el = document.getElementById('toast');
