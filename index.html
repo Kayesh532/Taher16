@@ -311,6 +311,7 @@
       <div class="controls">
         <button class="btn btn-primary" onclick="addHousePrompt()">+ নতুন বাড়ি</button>
         <button class="btn btn-outline" onclick="addCustomColumn()">+ কাস্টম কলাম</button>
+        <button class="btn btn-danger" onclick="clearAllMoneyColumns()">সব হিসাব ফাঁকা করুন</button>
         <input id="sheetSearch" placeholder="রুম বা নাম খুঁজুন..." oninput="renderSheet()" style="min-width:180px;" />
         <span style="font-size:13px; font-weight:700; color:var(--primary-dark);">মোট ১৪০টি রো</span>
       </div>
@@ -666,7 +667,6 @@ row.garbage = Number(oldRow.garbage) || '';
       renderSheet();
       showToast('কাস্টম কলাম যুক্ত হয়েছে');
     }
-<button class="btn btn-danger" onclick="clearAllMoneyColumns()">সব হিসাব ফাঁকা করুন</button>
     function computeRow(r) {
       const rent = Number(r.rent) || 0;
       const gas = Number(r.gas) || 0;
@@ -1287,6 +1287,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
   updateCell,
   updateCustomCell,
   downloadCurrentCSV,
+  clearAllMoneyColumns,
   renderAll
 });
 
