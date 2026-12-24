@@ -1176,19 +1176,19 @@ function renderSheet() {
         onchange="updateCell(${idx},'phone',this.value)" /></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${r.rent ?? ''}"
+        value="${zeroBlank(r.rent)}
         onchange="updateCell(${idx},'rent',Number(this.value)||0)" /></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${r.gas ?? ''}"
+        value="${zeroBlank(r.gas)}
         onchange="updateCell(${idx},'gas',Number(this.value)||0)" /></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${r.garbage ?? ''}"
+        value="${zeroBlank(r.garbage)}
         onchange="updateCell(${idx},'garbage',Number(this.value)||0)" /></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${r.electric ?? ''}"
+        value="${zeroBlank(r.electric)}
         onchange="updateCell(${idx},'electric',Number(this.value)||0)" /></td>
 
       ${customCols.map(col => `
@@ -1197,10 +1197,10 @@ function renderSheet() {
           onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\\'")}',this.value)" /></td>
       `).join('')}
 
-      <td class="num"><strong>${c.currentTotal.toLocaleString('bn-BD')}</strong></td>
+      <td class="num"><strong>${showAmount(c.currentTotal)}/strong></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${r.prevDue ?? ''}"
+        value="${zeroBlank(r.prevDue)}
         onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
 
       <td class="num"><strong>${c.grandTotal.toLocaleString('bn-BD')}</strong></td>
