@@ -578,9 +578,9 @@ function ensureSheet(month, houseId) {
         row.tenantName = oldRow.tenantName || '';
         row.phone = oldRow.phone || '';
 
-        row.rent = Number(oldRow.rent) || 0;
-        row.gas = Number(oldRow.gas) || 0;
-        row.garbage = Number(oldRow.garbage) || 0;
+        row.rent = Number(oldRow.rent) || '';
+row.gas = Number(oldRow.gas) || '';
+row.garbage = Number(oldRow.garbage) || '';
 
         // নতুন মাসে বিদ্যুৎ বিল শূন্য
         row.electric = 0;
