@@ -1150,11 +1150,10 @@ function renderSheet() {
     tr.onclick = function() {
       selectSheetRow(idx);
     };
-    const zeroBlank = v => Number(v) === 0 ? '' : Number(v).toLocaleString('bn-BD');
+    const zeroBlank = v => Number(v) === 0 ? '' : Number(v);
     
-    tr.innerHTML = `
-      
-     <td class="num row-selector"
+    tr.innerHTML = {    
+  <td class="num row-selector"
   style="cursor:pointer;font-weight:bold;background:#dbeafe;"
   onclick="event.stopPropagation(); selectSheetRow(${idx});">
   ${(idx + 1).toLocaleString('bn-BD')}
