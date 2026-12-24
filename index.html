@@ -391,7 +391,7 @@ function changeMonth(month) {
     function createEmptyRows() {
       return Array.from({ length: ROW_COUNT }, (_, i) => ({
         sl: i + 1,
-        room: String(101 + i),
+        room: '',
         tenantName: '',
         phone: '',
         rent: 0,
