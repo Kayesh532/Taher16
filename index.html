@@ -1203,7 +1203,7 @@ function renderSheet() {
         value="${zeroBlank(r.prevDue)}
         onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
 
-      <td class="num"><strong>${showAmount(c.grandTotal)}</strong></td>
+      <td class="num">${showAmount(c.grandTotal)}</td>
 
       <td><input class="cell-input cell-num" type="number"
         value="${zeroBlank(r.paid)}
