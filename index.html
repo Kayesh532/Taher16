@@ -1206,10 +1206,10 @@ function renderSheet() {
       <td class="num"><strong>${c.grandTotal.toLocaleString('bn-BD')}</strong></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${r.paid ?? ''}"
+        value="${zeroBlank(r.paid)}
         onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
 
-      <td class="num"><strong>${c.due.toLocaleString('bn-BD')}</strong></td>
+      <td class="num"><strong>${showAmount(c.due)}/strong></td>
 
       <td><input class="cell-input" style="width:105px;"
         value="${r.duePaidNote || ''}"
