@@ -1162,10 +1162,10 @@ function showAmount(value) {
       
      <td class="num row-selector"
   style="cursor:pointer;font-weight:bold;background:#dbeafe;"
-  onclick="event.stopPropagation(); selectSheetRow(${idx});"
-  ${idx + 1}
-</td>
-
+  onclick="event.stopPropagation(); selectSheetRow(${idx});">
+  ${(idx + 1).toLocaleString('bn-BD')}
+   
+   </td>
 
       <td><input class="cell-input" style="width:68px;"
         value="${r.room || ''}"
