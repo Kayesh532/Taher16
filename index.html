@@ -1247,13 +1247,13 @@ function selectSheetRow(index) {
 
 function updateCell(idx, field, val) {
   const rows = ensureSheet(state.month, state.activeHouseId);
-
   if (!rows[idx]) return;
 
   rows[idx][field] = val;
 
   saveState();
   renderDashboard();
+  renderSheet();
 }
 
 
