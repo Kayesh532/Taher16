@@ -1197,7 +1197,7 @@ function renderSheet() {
           onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\\'")}',this.value)" /></td>
       `).join('')}
 
-      <td class="num"><strong>${showAmount(c.currentTotal)}</strong></td>
+      <td class="num">${showAmount(c.grandTotal)}</td>
 
       <td><input class="cell-input cell-num" type="number"
         value="${zeroBlank(r.prevDue)}
@@ -1209,7 +1209,7 @@ function renderSheet() {
         value="${zeroBlank(r.paid)}
         onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
 
-      <td class="num"><strong>${showAmount(c.due)}/strong></td>
+      <td class="num">${showAmount(c.due)}</td>
 
       <td><input class="cell-input" style="width:105px;"
         value="${r.duePaidNote || ''}"
