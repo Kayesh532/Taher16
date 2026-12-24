@@ -942,7 +942,6 @@ function manualSave() {
     showToast('❌ সেভ হয়নি! আবার চেষ্টা করুন');
   }
 }
-
         
 function saveTenant(event) {
   event.preventDefault();
@@ -1175,19 +1174,19 @@ function renderSheet() {
         onchange="updateCell(${idx},'phone',this.value)" /></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.rent)}
+        value="${zeroBlank(r.rent)}"
         onchange="updateCell(${idx},'rent',Number(this.value)||0)" /></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.gas)}
+        value="${zeroBlank(r.gas)}"
         onchange="updateCell(${idx},'gas',Number(this.value)||0)" /></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.garbage)}
+        value="${zeroBlank(r.garbage)}"
         onchange="updateCell(${idx},'garbage',Number(this.value)||0)" /></td>
 
       <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.electric)}
+        value="${zeroBlank(r.electric)}"
         onchange="updateCell(${idx},'electric',Number(this.value)||0)" /></td>
 
       ${customCols.map(col => `
