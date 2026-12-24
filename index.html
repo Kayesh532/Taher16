@@ -915,13 +915,21 @@ function deleteHouse(houseId) {
 let hasUnsavedChanges = false;
 
 function saveState() {
-  hasUnsavedChanges = true;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
-  const bar = document.getElementById('saveBar');
-  const status = document.getElementById('saveStatus');
+    hasUnsavedChanges = false;
 
-  if (bar) bar.style.display = 'flex';
-  if (status) status.textContent = 'পরিবর্তন সেভ করা হয়নি';
+    const bar = document.getElementById('saveBar');
+    const status = document.getElementById('saveStatus');
+
+    if (bar) bar.style.display = 'flex';
+    if (status) status.textContent = 'পরিবর্তন সেভ হয়েছে';
+
+  } catch (e) {
+    console.error('সেভ করার সমস্যা:', e);
+    showToast('❌ তথ্য সেভ হয়নি!');
+  }
 }
 
 function manualSave() {
@@ -1152,7 +1160,7 @@ function renderSheet() {
     };
     const zeroBlank = v => Number(v) === 0 ? '' : Number(v);
     
-    tr.innerHTML = {    
+    tr.innerHTML = `   
   <td class="num row-selector"
   style="cursor:pointer;font-weight:bold;background:#dbeafe;"
   onclick="event.stopPropagation(); selectSheetRow(${idx});">
