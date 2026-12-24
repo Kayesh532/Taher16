@@ -1071,6 +1071,11 @@ function saveTenant(event) {
   
 let selectedSheetRow = -1;
 
+function showAmount(value) {
+  const n = Number(value) || 0;
+  return n === 0 ? '' : n.toLocaleString('bn-BD');
+}
+
 function renderSheet() {
   const pills = document.getElementById('housePills');
 
@@ -1083,6 +1088,11 @@ function renderSheet() {
   if (!house) return;
 
   state.activeHouseId = house.id;
+
+function showAmount(value) {
+  const n = Number(value) || 0;
+  return n === 0 ? '' : n.toLocaleString('bn-BD');
+}
 
   const customCols = house.customCols || [];
   const rows = ensureSheet(state.month, house.id);
