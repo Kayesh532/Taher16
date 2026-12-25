@@ -151,6 +151,23 @@
       body { background: #fff; }
       .panel { display: block !important; }
     }
+    /* কিবোর্ডের ওপরে নিচে যাওয়ার বাটন */
+#sheetNextBtn {
+  display: none;
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 9999;
+  width: 58px;
+  height: 48px;
+  border: none;
+  border-radius: 12px;
+  background: #0f766e;
+  color: white;
+  font-size: 28px;
+  font-weight: bold;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+}
   </style>
 </head>
 <body>
@@ -341,7 +358,12 @@
   </main>
 
   <div class="toast" id="toast"></div>
-
+<button id="sheetNextBtn"
+  type="button"
+  onclick="moveToNextSheetRow()"
+  onpointerdown="event.preventDefault()">
+  ↓
+</button>
   <script>
     const STORAGE_KEY = 'basa_vara_pwa_v1';
     const ROW_COUNT = 140;
@@ -1263,7 +1285,6 @@ function updateCell(idx, field, val) {
 
   saveState();
   renderDashboard();
-  renderSheet();
 }
 
 
@@ -1328,6 +1349,113 @@ function updateCell(idx, field, val) {
       renderTenants();
       renderSheet();
     }
+    // কিবোর্ডের ওপরে নিচে যাওয়ার বাটন
+let sheetKeyboardInput = null;
+
+function updateSheetNextButton() {
+  const btn = document.getElementById('sheetNextBtn');
+  if (!btn) return;
+
+  const vv = window.visualViewport;
+
+  if (!sheetKeyboardInput || !vv) {
+    btn.style.display = 'none';
+    return;
+  }
+
+  const keyboardHeight = window.innerHeight - vv.height;
+
+  if (keyboardHeight > 100) {
+    btn.style.bottom = (keyboardHeight + 8) + 'px';
+    btn.style.display = 'block';
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+// কোন ঘরে কাজ হচ্ছে তা শনাক্ত করা
+document.addEventListener('focusin', function(e) {
+  if (
+    e.target.matches('#sheetBody input') &&
+    e.target.type !== 'checkbox'
+  ) {
+    sheetKeyboardInput = e.target;
+
+    setTimeout(updateSheetNextButton, 250);
+  }
+});
+
+// কিবোর্ড বন্ধ হলে বাটন লুকানো
+document.addEventListener('focusout', function() {
+  setTimeout(function() {
+    if (!document.activeElement.closest?.('#sheetBody')) {
+      sheetKeyboardInput = null;
+      updateSheetNextButton();
+      renderSheet();
+    }
+  }, 150);
+});
+
+// কিবোর্ডের অবস্থান পরিবর্তন হলে
+if (window.visualViewport) {
+  window.visualViewport.addEventListener(
+    'resize',
+    updateSheetNextButton
+  );
+
+  window.visualViewport.addEventListener(
+    'scroll',
+    updateSheetNextButton
+  );
+}
+
+// একই কলামের পরের রোতে যাওয়া
+function moveToNextSheetRow() {
+  const current = sheetKeyboardInput;
+
+  if (!current || !current.isConnected) return;
+
+  const currentRow = current.closest('tr');
+  if (!currentRow) return;
+
+  const columnIndex = current.closest('td').cellIndex;
+
+  let nextRow = currentRow.nextElementSibling;
+  let nextInput = null;
+
+  while (nextRow) {
+    const cell = nextRow.cells[columnIndex];
+
+    if (cell) {
+      nextInput = cell.querySelector('input:not([type="checkbox"]), select, textarea');
+
+      if (nextInput) break;
+    }
+
+    nextRow = nextRow.nextElementSibling;
+  }
+
+  if (!nextInput) {
+    showToast('শেষ রোতে পৌঁছে গেছেন');
+    return;
+  }
+
+  selectedSheetRow = Number(nextRow.dataset.rowIndex);
+
+  nextInput.focus();
+
+  sheetKeyboardInput = nextInput;
+
+  selectSheetRow(selectedSheetRow);
+
+  nextInput.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center',
+    inline: 'nearest'
+  });
+
+  setTimeout(updateSheetNextButton, 200);
+}
 let deferredPrompt = null;
 
 window.addEventListener('beforeinstallprompt', (e) => {
