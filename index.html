@@ -1143,18 +1143,15 @@ function renderSheet() {
 
     if (r.highlight) tr.className = 'row-highlight';
 
-    tr.onclick = function() {
-      selectSheetRow(idx);
-    };
+  
     const zeroBlank = v => Number(v) === 0 ? '' : Number(v);
     
     tr.innerHTML = `   
   <td class="num row-selector"
   style="cursor:pointer;font-weight:bold;background:#dbeafe;"
-  onclick="event.stopPropagation(); selectSheetRow(${idx});">
+  onclick="selectSheetRow(${idx})">
   ${(idx + 1).toLocaleString('bn-BD')}
-   
-   </td>
+</td>
 
       <td><input class="cell-input" style="width:68px;"
         value="${r.room || ''}"
