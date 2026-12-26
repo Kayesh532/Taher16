@@ -542,69 +542,103 @@ async function loadOrCreateDriveFile() {
 
 
 async function loadOrCreateDriveFile() {
-  const query = encodeURIComponent(
-    "name='" + DRIVE_FILE_NAME + "' and trashed=false"
-  );
 
-  const searchResponse = await driveRequest(
-    'https://www.googleapis.com/drive/v3/files?q=' +
-    query +
-    '&spaces=drive&fields=files(id,name,modifiedTime)&pageSize=100'
-  );
+  try {
 
-  const searchData = await searchResponse.json();
-  const files = searchData.files || [];
-  let hadExistingDriveFile = false;
-
-  if (files.length > 0) {
-    const selectedFile = files.sort(
-      (a, b) => new Date(b.modifiedTime) - new Date(a.modifiedTime)
-    )[0];
-
-    driveFileId = selectedFile.id;
-    hadExistingDriveFile = true;
-
-    const dataResponse = await driveRequest(
-      'https://www.googleapis.com/drive/v3/files/' +
-      encodeURIComponent(driveFileId) +
-      '?alt=media'
+    const query = encodeURIComponent(
+      "name='" + DRIVE_FILE_NAME + "' and trashed=false"
     );
 
-    const remoteData = await dataResponse.json();
-    if (remoteData && remoteData.houses && remoteData.sheets) {
-      state = loadStateFromObject(remoteData);
-      renderAll();
-      showToast('Google Drive থেকে তথ্য লোড হয়েছে');
-      return;
+    const searchResponse = await driveRequest(
+      'https://www.googleapis.com/drive/v3/files?q=' +
+      query +
+      '&spaces=drive&fields=files(id,name,modifiedTime)&pageSize=100'
+    );
+
+    const searchData = await searchResponse.json();
+    const files = searchData.files || [];
+
+    if (files.length > 0) {
+
+      const selectedFile = files.sort(
+        (a, b) =>
+          new Date(b.modifiedTime) - new Date(a.modifiedTime)
+      )[0];
+
+      driveFileId = selectedFile.id;
+
+      const dataResponse = await driveRequest(
+        'https://www.googleapis.com/drive/v3/files/' +
+        encodeURIComponent(driveFileId) +
+        '?alt=media'
+      );
+
+      const remoteData = await dataResponse.json();
+
+      if (
+        remoteData &&
+        remoteData.houses &&
+        remoteData.sheets
+      ) {
+
+        state = loadStateFromObject(remoteData);
+
+        renderAll();
+
+        hasUnsavedChanges = false;
+
+        showToast('Google Drive থেকে তথ্য লোড হয়েছে');
+
+        return;
+      }
     }
-  }
 
-  // Drive-এ ফাইল না থাকলে আগে ফাঁকা/বর্তমান মেটাডেটা দিয়ে ফাইল তৈরি করুন
-  const createResponse = await driveRequest(
-    'https://www.googleapis.com/drive/v3/files?uploadType=media',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(state)
+    // নতুন Google Drive ফাইল তৈরি
+
+    const createResponse = await driveRequest(
+      'https://www.googleapis.com/drive/v3/files?uploadType=multipart',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'multipart/related; boundary=-------basaBoundary'
+        },
+        body:
+          '---------basaBoundary\r\n' +
+          'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+          JSON.stringify({
+            name: DRIVE_FILE_NAME,
+            mimeType: 'application/json'
+          }) +
+          '\r\n---------basaBoundary\r\n' +
+          'Content-Type: application/json\r\n\r\n' +
+          JSON.stringify(state) +
+          '\r\n---------basaBoundary--'
+      }
+    );
+
+    const createdFile = await createResponse.json();
+
+    if (!createdFile.id) {
+      throw new Error('Google Drive ফাইল তৈরি হয়নি');
     }
-  );
-  const createdFile = await createResponse.json();
-  driveFileId = createdFile.id;
 
-  const saved = await uploadDriveData(true);
-  if (!saved) {
-    throw new Error('প্রথমবারের তথ্য Drive-এ সেভ হয়নি।');
+    driveFileId = createdFile.id;
+
+    hasUnsavedChanges = false;
+
+    renderAll();
+
+    showToast('Google Drive-এ নতুন তথ্য তৈরি হয়েছে');
+
+  } catch (error) {
+
+    console.error('Drive load error:', error);
+
+    showToast('Google Drive থেকে তথ্য লোড করা যায়নি');
+
+    throw error;
   }
-
-  renderAll();
-  showToast(
-    hadExistingDriveFile
-      ? 'Google Drive-এর তথ্য আপডেট হয়েছে'
-      : 'Google Drive-এ নতুন তথ্য তৈরি হয়েছে'
-  );
 }
-
-
 function scheduleDriveSave() {
   if (!driveAccessToken || !driveFileId) return;
 
