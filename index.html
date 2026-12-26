@@ -370,7 +370,8 @@
 </button>
   <script>
     const STORAGE_KEY = 'basa_vara_pwa_v1';
-    // Google Drive সংযোগ
+    
+// Google Drive সংযোগ
 const GOOGLE_CLIENT_ID =
 '565563130607-e3lbetfp4ehuai0l96p3brstirfgid10.apps.googleusercontent.com';
 
@@ -383,9 +384,15 @@ let driveFileId = '';
 let driveSaveTimer = null;
 let driveSyncBusy = false;
 
+
+// Google Drive Connect
 function connectGoogleDrive() {
-  if (!window.google || !google.accounts || !google.accounts.oauth2) {
-    showToast('Google সংযোগ প্রস্তুত হয়নি। একটু পরে আবার চেষ্টা করুন।');
+  if (
+    !window.google ||
+    !google.accounts ||
+    !google.accounts.oauth2
+  ) {
+    showToast('Google সংযোগ প্রস্তুত হয়নি। একটু পরে চেষ্টা করুন।');
     return;
   }
 
@@ -404,8 +411,8 @@ function connectGoogleDrive() {
       try {
         await loadOrCreateDriveFile();
       } catch (error) {
-        console.error(error);
-        showToast('Drive সংযোগে সমস্যা: ' + error.message);
+        console.error('Drive Error:', error);
+        showToast('Drive সমস্যা: ' + error.message);
       }
     }
   });
@@ -413,7 +420,13 @@ function connectGoogleDrive() {
   driveTokenClient.requestAccessToken({ prompt: '' });
 }
 
+
+// Google Drive API Request
 async function driveRequest(url, options = {}) {
+  if (!driveAccessToken) {
+    throw new Error('Google Drive সংযুক্ত নয়।');
+  }
+
   const response = await fetch(url, {
     ...options,
     headers: {
@@ -424,11 +437,109 @@ async function driveRequest(url, options = {}) {
 
   if (!response.ok) {
     const message = await response.text();
-    throw new Error(message || 'Google Drive অনুরোধ ব্যর্থ হয়েছে');
+    throw new Error(message || 'Google Drive অনুরোধ ব্যর্থ হয়েছে।');
   }
 
   return response;
 }
+
+
+// Find Existing File
+async function loadOrCreateDriveFile() {
+  const query = encodeURIComponent(
+    "name='" + DRIVE_FILE_NAME + "' and trashed=false"
+  );
+
+  const searchResponse = await driveRequest(
+    'https://www.googleapis.com/drive/v3/files?q=' +
+    query +
+    '&spaces=drive&fields=files(id,name,modifiedTime)&pageSize=100'
+  );
+
+  const searchData = await searchResponse.json();
+  const files = searchData.files || [];
+
+  if (files.length > 0) {
+    const selectedFile = files.sort(
+      (a, b) =>
+        new Date(b.modifiedTime) - new Date(a.modifiedTime)
+    )[0];
+
+    driveFileId = selectedFile.id;
+
+    const dataResponse = await driveRequest(
+      'https://www.googleapis.com/drive/v3/files/' +
+      encodeURIComponent(driveFileId) +
+      '?alt=media'
+    );
+
+    const remoteData = await dataResponse.json();
+
+    // পুরোনো তথ্য যাচাই
+    if (
+      !remoteData ||
+      typeof remoteData !== 'object' ||
+      !Array.isArray(remoteData.houses) ||
+      !remoteData.sheets ||
+      typeof remoteData.sheets !== 'object'
+    ) {
+      throw new Error(
+        'Drive-এর পুরোনো তথ্যের কাঠামো সঠিক নয়। নিরাপত্তার জন্য কোনো তথ্য পরিবর্তন করা হয়নি।'
+      );
+    }
+
+    const loadedState = loadStateFromObject(remoteData);
+
+    if (!loadedState) {
+      throw new Error('Drive-এর তথ্য অ্যাপে লোড করা যায়নি।');
+    }
+
+    state = loadedState;
+    renderAll();
+
+    showToast('Google Drive থেকে তথ্য লোড হয়েছে');
+    return;
+  }
+
+  // ফাইল না থাকলে নামসহ নতুন ফাইল তৈরি
+  const metadata = {
+    name: DRIVE_FILE_NAME,
+    mimeType: 'application/json'
+  };
+
+  const boundary = '-------basaVarA123456';
+
+  const multipartBody =
+    '--' + boundary + '\r\n' +
+    'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+    JSON.stringify(metadata) + '\r\n' +
+    '--' + boundary + '\r\n' +
+    'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+    JSON.stringify(state) + '\r\n' +
+    '--' + boundary + '--';
+
+  const createResponse = await driveRequest(
+    'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'multipart/related; boundary=' + boundary
+      },
+      body: multipartBody
+    }
+  );
+
+  const createdFile = await createResponse.json();
+
+  if (!createdFile.id) {
+    throw new Error('Google Drive ফাইল তৈরি হয়নি।');
+  }
+
+  driveFileId = createdFile.id;
+
+  showToast('Google Drive-এ নতুন ফাইল তৈরি হয়েছে');
+}
+
 
 async function loadOrCreateDriveFile() {
   const query = encodeURIComponent(
@@ -504,7 +615,9 @@ function scheduleDriveSave() {
   }, 1800);
 }
 
+
 async function uploadDriveData(showMessage = false) {
+
   if (!driveAccessToken || !driveFileId) {
     if (showMessage) {
       showToast('আগে Google Drive সংযোগ করুন');
@@ -512,10 +625,8 @@ async function uploadDriveData(showMessage = false) {
     return false;
   }
 
-  if (driveSyncBusy)
-  let hasUnsavedChanges = false;
-
-  {
+  // অন্য Sync চললে পরে আবার চেষ্টা করবে
+  if (driveSyncBusy) {
     clearTimeout(driveSaveTimer);
 
     driveSaveTimer = setTimeout(function() {
@@ -551,14 +662,18 @@ async function uploadDriveData(showMessage = false) {
 
   } catch (error) {
     console.error('Drive save error:', error);
+
     hasUnsavedChanges = true;
+
     showToast('Drive-এ সেভ হয়নি। আবার চেষ্টা করুন।');
+
     return false;
 
   } finally {
     driveSyncBusy = false;
   }
 }
+
 
     const ROW_COUNT = 140;
     const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
@@ -607,16 +722,6 @@ function changeMonth(month) {
         month: getMonthKey(MONTHS[new Date().getMonth()] || 'জানুয়ারি', new Date().getFullYear()),
 selectedMonth: MONTHS[new Date().getMonth()] || 'জানুয়ারি',
 year: new Date().getFullYear(),
-        activeHouseId: 'h1',
-        houses: [
-          { id: 'h1', name: 'বাড়ি ১ (মেইন)', customCols: [] },
-          { id: 'h2', name: 'বাড়ি ২ (উত্তর)', customCols: [] }
-        ],
-        tenants: [
-          { id:'t1', houseId:'h1', room:'101', name:'সোহান', phone:'01700000001', gender:'পুরুষ', father:'', mother:'', religion:'ইসলাম', nationality:'বাংলাদেশী', marital:'বিবাহিত', village:'', post:'', union:'', upazila:'', district:'', nid:'', family:3, moveIn:'2025-01-01', status:'active', photo:'' }
-        ],
-        sheets: {}
-      };
       MONTHS.forEach(m => {
   state.sheets[getMonthKey(m, state.year)] = {
     h1: JSON.parse(JSON.stringify(h1Rows)),
