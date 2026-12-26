@@ -383,20 +383,6 @@ let driveFileId = '';
 let driveSaveTimer = null;
 let driveSyncBusy = false;
 
-
-// Google Drive সংযোগ
-const GOOGLE_CLIENT_ID =
-  '565563130607-e3lbetfp4ehuai0l96p3brstirfgid10.apps.googleusercontent.com';
-
-const DRIVE_FILE_NAME = 'basa_vara_data.json';
-const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-
-let driveAccessToken = '';
-let driveTokenClient = null;
-let driveFileId = '';
-let driveSaveTimer = null;
-let driveSyncBusy = false;
-
 function connectGoogleDrive() {
   if (!window.google || !google.accounts || !google.accounts.oauth2) {
     showToast('Google সংযোগ প্রস্তুত হয়নি। একটু পরে আবার চেষ্টা করুন।');
@@ -685,11 +671,7 @@ year: new Date().getFullYear(),
 });
       return state;
     }
-
-    let state = loadState();
-
     
-
  let state = defaultState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
