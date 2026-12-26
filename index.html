@@ -1006,19 +1006,26 @@ function deleteHouse(houseId) {
     }
 
     
+
 let hasUnsavedChanges = false;
 
 function saveState() {
-  hasUnsavedChanges = true;
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(state)
+    );
 
-  if (!driveAccessToken || !driveFileId) {
-    console.warn('Google Drive সংযুক্ত নেই।');
+    hasUnsavedChanges = false;
+    return true;
+
+  } catch (error) {
+    console.error('Save Error:', error);
+    showToast('তথ্য সেভ করা যায়নি');
     return false;
   }
-
-  scheduleDriveSave();
-  return true;
 }
+
 
 async function manualSave() {
   if (!driveAccessToken || !driveFileId) {
