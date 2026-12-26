@@ -1027,14 +1027,15 @@ function saveState() {
 }
 
 
-async function manualSave() {
-  if (!driveAccessToken || !driveFileId) {
-    showToast('আগে ☁️ Drive সংযোগ করুন');
-    return;
-  }
 
-  await uploadDriveData(true);
+function manualSave() {
+  const saved = saveState();
+
+  if (saved) {
+    showToast('ফোনের স্টোরেজে তথ্য সেভ হয়েছে');
+  }
 }
+
         
 function saveTenant(event) {
   event.preventDefault();
