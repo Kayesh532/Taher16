@@ -664,7 +664,8 @@ row.garbage = Number(oldRow.garbage) || '';
       showToast('কাস্টম কলাম যুক্ত হয়েছে');
     }
    
-    function computeRow(r) {
+    
+ function computeRow(r) {
   const rent = Number(r.rent) || 0;
   const gas = Number(r.gas) || 0;
   const garbage = Number(r.garbage) || 0;
@@ -674,11 +675,22 @@ row.garbage = Number(oldRow.garbage) || '';
   const duePaid = Number(r.duePaid) || 0;
 
   const currentTotal = rent + gas + garbage + electric;
-  const currentDue = Math.max(0, currentTotal - paid);
+
   const previousDueRemaining = Math.max(0, prevDue - duePaid);
 
+  const isEmptyRoom = String(r.tenantName || '').trim() === 'খালি'
+  || !String(r.tenantName || '').trim();
+  const isExcluded = r.highlight || isEmptyRoom;
+
+  const currentDue = isExcluded
+    ? 0
+    : Math.max(0, currentTotal - paid);
+
   const grandTotal = currentTotal + prevDue;
-  const due = currentDue + previousDueRemaining;
+
+  const due = isExcluded
+    ? 0
+    : currentDue + previousDueRemaining;
 
   return {
     rent, gas, garbage, electric,
@@ -688,6 +700,7 @@ row.garbage = Number(oldRow.garbage) || '';
     grandTotal, due
   };
 }
+
 
     function renderDashboard() {
   const monthSelect = document.getElementById('monthSelect');
