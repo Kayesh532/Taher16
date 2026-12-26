@@ -405,12 +405,12 @@ function changeMonth(month) {
       }));
     }
 
-    function defaultState() {
-
+    
+function defaultState() {
   const year = new Date().getFullYear();
   const month = MONTHS[new Date().getMonth()] || 'জানুয়ারি';
 
-  const newState = {
+  return {
     month: getMonthKey(month, year),
     selectedMonth: month,
     year: year,
@@ -419,6 +419,8 @@ function changeMonth(month) {
     sheets: {},
     activeHouseId: null
   };
+}
+
 
   MONTHS.forEach(m => {
     newState.sheets[getMonthKey(m, year)] = {
@@ -1624,7 +1626,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
   clearAllMoneyColumns,
   renderAll
 });
-
+renderAll();
 </script>
 </body>
 </html>
