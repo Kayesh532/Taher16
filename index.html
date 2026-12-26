@@ -816,6 +816,12 @@ tbody.appendChild(tr);
     ['বাসা খালির সংখ্যা', vacantRooms, 'হাইলাইট/খালি'],
     ['বাসা খালির পরিমাণ', '৳' + vacantAmount.toLocaleString('bn-BD'), 'আনুমানিক'],
     ['চলতি সর্বমোট', '৳' + (totalRent + totalGas + totalGarbage + totalElectric).toLocaleString('bn-BD'), 'মূল + গ্যাস + ময়লা + বিদ্যুৎ'],
+    ['সর্বমোট ভাড়া', '৳' + state.houses.reduce((total, h) => {
+  const rows = ensureSheet(state.month, h.id);
+  return total + rows
+    .filter(r => String(r.room || '').trim() !== '')
+    .reduce((sum, r) => sum + (Number(r.rent) || 0), 0);
+}, 0).toLocaleString('bn-BD'), 'রুম নম্বর দেওয়া সব রুমের মূল ভাড়া'],
     ['মোট আদায়', '৳' + totalPaid.toLocaleString('bn-BD'), 'চলতি মাসে জমা'],
     ['মোট বকেয়া', '৳' + totalDue.toLocaleString('bn-BD'), 'এখনো পাওনা']
   ];
