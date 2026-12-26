@@ -443,40 +443,56 @@ async function loadOrCreateDriveFile() {
 
   const searchData = await searchResponse.json();
   const files = searchData.files || [];
+  let hadExistingDriveFile = false;
 
-  // Drive-এ আগের ফাইল থাকলে সেটি লোড
   if (files.length > 0) {
     const selectedFile = files.sort(
       (a, b) => new Date(b.modifiedTime) - new Date(a.modifiedTime)
     )[0];
 
     driveFileId = selectedFile.id;
+    hadExistingDriveFile = true;
 
     const dataResponse = await driveRequest(
       'https://www.googleapis.com/drive/v3/files/' +
       encodeURIComponent(driveFileId) +
+      '?alt=media'
+    );
+
+    const remoteData = await dataResponse.json();
+    if (remoteData && remoteData.houses && remoteData.sheets) {
+      state = loadStateFromObject(remoteData);
+      renderAll();
+      showToast('Google Drive থেকে তথ্য লোড হয়েছে');
+      return;
+    }
   }
 
-  // প্রথমবারের তথ্য Drive-এ আপলোড
+  // Drive-এ ফাইল না থাকলে আগে ফাঁকা/বর্তমান মেটাডেটা দিয়ে ফাইল তৈরি করুন
+  const createResponse = await driveRequest(
+    'https://www.googleapis.com/drive/v3/files?uploadType=media',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    }
+  );
+  const createdFile = await createResponse.json();
+  driveFileId = createdFile.id;
+
   const saved = await uploadDriveData(true);
-
   if (!saved) {
-    throw new Error('প্রথমবারের তথ্য Drive-এ সেভ হয়নি। পুরোনো তথ্য রাখা হয়েছে।');
+    throw new Error('প্রথমবারের তথ্য Drive-এ সেভ হয়নি।');
   }
-
-  // সফল আপলোডের পরই পুরোনো কপি মুছবে
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem('basa_vara_drive_file_id');
-  localStorage.removeItem('basa_vara_drive_consent');
 
   renderAll();
-
   showToast(
-    oldData
-      ? 'পুরোনো তথ্য Google Drive-এ স্থানান্তর হয়েছে'
+    hadExistingDriveFile
+      ? 'Google Drive-এর তথ্য আপডেট হয়েছে'
       : 'Google Drive-এ নতুন তথ্য তৈরি হয়েছে'
   );
 }
+
 
 function scheduleDriveSave() {
   if (!driveAccessToken || !driveFileId) return;
@@ -496,7 +512,10 @@ async function uploadDriveData(showMessage = false) {
     return false;
   }
 
-  if (driveSyncBusy) {
+  if (driveSyncBusy)
+  let hasUnsavedChanges = false;
+
+  {
     clearTimeout(driveSaveTimer);
 
     driveSaveTimer = setTimeout(function() {
@@ -1132,13 +1151,14 @@ function deleteHouse(houseId) {
   });
 
   // Carry Forward রেকর্ড মুছে ফেলা
-  if (state.carryForwardDone) {
-    Object.keys(state.carryForwardDone).forEach(key => {
-      if (key.endsWith('_' + houseId)) {
-        delete state.carryForwardDone[key];
-      }
-    });
-  }
+  if (state.carryForwardDoneV2) {
+  Object.keys(state.carryForwardDoneV2).forEach(key => {
+    if (key.endsWith('_' + houseId)) {
+      delete state.carryForwardDoneV2[key];
+    }
+  });
+}
+
 
   // সক্রিয় বাড়ি নির্বাচন
   if (state.activeHouseId === houseId) {
@@ -1750,12 +1770,6 @@ window.addEventListener('beforeinstallprompt', (e) => {
   downloadCurrentCSV,
   clearAllMoneyColumns,
   renderAll
-});
-
-window.addEventListener('load', function() {
-  setTimeout(function() {
-    renderAll();
-  }, 300);
 });
 
 window.addEventListener('load', function() {
