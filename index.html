@@ -381,38 +381,62 @@
       };
     }
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultState();
-        const parsed = JSON.parse(raw);
-        if (!parsed || !Array.isArray(parsed.houses) || !parsed.sheets) return defaultState();
+    
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
 
-        const currentYear = new Date().getFullYear();
-        parsed.year = Number(parsed.year) || currentYear;
-        parsed.tenants = Array.isArray(parsed.tenants) ? parsed.tenants : [];
-        parsed.carryForwardDoneV2 = parsed.carryForwardDoneV2 || {};
+    if (!raw) return defaultState();
 
-        if (!parsed.selectedMonth) {
-          const oldMonth = String(parsed.month || MONTHS[new Date().getMonth()]);
-          parsed.selectedMonth = MONTHS.find(m => oldMonth.startsWith(m)) || MONTHS[new Date().getMonth()];
-        }
+    const parsed = JSON.parse(raw);
 
-        MONTHS.forEach(m => {
-          const newKey = getMonthKey(m, parsed.year);
-          if (parsed.sheets[m] && !parsed.sheets[newKey]) {
-            parsed.sheets[newKey] = parsed.sheets[m];
-          }
-        });
-
-        parsed.month = getMonthKey(parsed.selectedMonth, parsed.year);
-        if (!parsed.activeHouseId && parsed.houses.length) parsed.activeHouseId = parsed.houses[0].id;
-        return parsed;
-      } catch (e) {
-        console.error('লোড করার সমস্যা:', e);
-        return defaultState();
-      }
+    if (!parsed || !Array.isArray(parsed.houses) ||
+        !parsed.sheets || typeof parsed.sheets !== 'object') {
+      throw new Error('সংরক্ষিত তথ্যের কাঠামো সঠিক নয়');
     }
+
+    const currentYear = new Date().getFullYear();
+
+    parsed.year = Number(parsed.year) || currentYear;
+    parsed.tenants = Array.isArray(parsed.tenants) ? parsed.tenants : [];
+    parsed.carryForwardDoneV2 = parsed.carryForwardDoneV2 || {};
+
+    if (!parsed.selectedMonth) {
+      const oldMonth = String(parsed.month || '');
+      parsed.selectedMonth =
+        MONTHS.find(m => oldMonth.startsWith(m)) ||
+        MONTHS[new Date().getMonth()];
+    }
+
+    parsed.sheets = parsed.sheets || {};
+
+    MONTHS.forEach(m => {
+      const newKey = getMonthKey(m, parsed.year);
+
+      if (parsed.sheets[m] && !parsed.sheets[newKey]) {
+        parsed.sheets[newKey] = parsed.sheets[m];
+      }
+    });
+
+    parsed.month = getMonthKey(parsed.selectedMonth, parsed.year);
+
+    if (!parsed.activeHouseId && parsed.houses.length) {
+      parsed.activeHouseId = parsed.houses[0].id;
+    }
+
+    return parsed;
+
+  } catch (e) {
+    console.error('তথ্য লোড সমস্যা:', e);
+
+    // ভুল ডেটা পেলে পুরোনো তথ্যের জায়গায়
+    // নতুন ফাঁকা তথ্য সেভ করা হবে না।
+    window.__storageLoadError = true;
+
+    return defaultState();
+  }
+}
+
 
     let state = loadState();
 
@@ -424,16 +448,25 @@
       window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2200);
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        return true;
-      } catch (error) {
-        console.error('Save Error:', error);
-        showToast('স্টোরেজ পূর্ণ বা সেভ করা যায়নি');
-        return false;
-      }
+    
+function saveState() {
+  try {
+    if (window.__storageLoadError) {
+      showToast('পুরোনো তথ্য লোড হয়নি। রিস্টোর করুন');
+      return false;
     }
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+    return true;
+
+  } catch (error) {
+    console.error('Save Error:', error);
+    showToast('স্টোরেজ পূর্ণ বা সেভ করা যায়নি');
+    return false;
+  }
+}
+
 
     function manualSave() {
       if (saveState()) showToast('ফোনের স্টোরেজে তথ্য সেভ হয়েছে');
@@ -1117,6 +1150,24 @@
     });
 
     renderAll();
+    
+window.addEventListener('pagehide', function() {
+  saveState();
+});
+
+document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'hidden') {
+    saveState();
+  }
+});
+
+// ফোনের স্টোরেজ ডেটা ধরে রাখার অনুরোধ
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().then(granted => {
+    console.log('Persistent Storage:', granted);
+  }).catch(console.error);
+}
+
   </script>
 </body>
 </html>
