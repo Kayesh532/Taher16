@@ -455,71 +455,6 @@ async function loadOrCreateDriveFile() {
     const dataResponse = await driveRequest(
       'https://www.googleapis.com/drive/v3/files/' +
       encodeURIComponent(driveFileId) +
-      '?alt=media'
-    );
-
-    const cloudState = await dataResponse.json();
-
-    if (!cloudState.houses || !cloudState.sheets) {
-      throw new Error('Drive-এর ফাইলের তথ্য সঠিক নয়।');
-    }
-
-    if (!Array.isArray(cloudState.tenants)) {
-      cloudState.tenants = [];
-    }
-
-    state = cloudState;
-    hasUnsavedChanges = false;
-
-    renderAll();
-    showToast('Google Drive থেকে সব তথ্য লোড হয়েছে');
-    return;
-  }
-
-  // Drive-এ ফাইল না থাকলে পুরোনো তথ্য একবার স্থানান্তর
-  let oldData = null;
-
-  try {
-    const oldRaw = localStorage.getItem(STORAGE_KEY);
-
-    if (oldRaw) {
-      const parsed = JSON.parse(oldRaw);
-
-      if (parsed.houses && parsed.sheets) {
-        oldData = parsed;
-      }
-    }
-  } catch (error) {
-    console.error('পুরোনো তথ্য পড়ার সমস্যা:', error);
-  }
-
-  if (oldData) {
-    if (!Array.isArray(oldData.tenants)) {
-      oldData.tenants = [];
-    }
-    state = oldData;
-  }
-
-  // Drive-এ নতুন ফাইল তৈরি
-  const createResponse = await driveRequest(
-    'https://www.googleapis.com/drive/v3/files?fields=id',
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        name: DRIVE_FILE_NAME,
-        mimeType: 'application/json'
-      })
-    }
-  );
-
-  const createdFile = await createResponse.json();
-  driveFileId = createdFile.id;
-
-  if (!driveFileId) {
-    throw new Error('Drive ফাইল তৈরি করা যায়নি।');
   }
 
   // প্রথমবারের তথ্য Drive-এ আপলোড
@@ -1824,5 +1759,10 @@ window.addEventListener('load', function() {
 });
 
   </script>
+  window.addEventListener('load', function() {
+  setTimeout(function() {
+    connectGoogleDrive();
+  }, 1500);
+});
 </body>
 </html>
