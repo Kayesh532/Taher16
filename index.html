@@ -640,12 +640,26 @@ async function loadOrCreateDriveFile() {
   }
 }
 function scheduleDriveSave() {
-  if (!driveAccessToken || !driveFileId) return;
+
+  if (!driveAccessToken || !driveFileId) {
+    return;
+  }
 
   clearTimeout(driveSaveTimer);
 
-  driveSaveTimer = setTimeout(function() {
-    uploadDriveData(false);
+  driveSaveTimer = setTimeout(async function() {
+
+    if (driveSyncBusy) {
+      scheduleDriveSave();
+      return;
+    }
+
+    const saved = await uploadDriveData(false);
+
+    if (!saved && hasUnsavedChanges) {
+      console.warn('Google Drive sync pending');
+    }
+
   }, 1800);
 }
 
@@ -1347,11 +1361,12 @@ function saveState() {
   hasUnsavedChanges = true;
 
   if (!driveAccessToken || !driveFileId) {
-    showToast('আগে Google Drive সংযোগ করুন।');
-    return;
+    console.warn('Google Drive সংযুক্ত নেই।');
+    return false;
   }
 
   scheduleDriveSave();
+  return true;
 }
 
 async function manualSave() {
