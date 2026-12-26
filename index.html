@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="bn">
-  <head>
+<head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -31,13 +31,9 @@
       background: var(--bg); color: var(--text);
       touch-action: manipulation;
     }
-    button, input, select, textarea {
-      font-family: inherit;
-      touch-action: manipulation;
-    }
+    button, input, select, textarea { font-family: inherit; touch-action: manipulation; }
     button { cursor: pointer; }
 
-    /* Top App Bar */
     .topbar {
       position: sticky; top: 0; z-index: 40;
       background: var(--primary); color: #fff;
@@ -59,7 +55,6 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
 
-    /* Navigation Tabs */
     .nav-tabs {
       position: sticky; top: 62px; z-index: 35;
       background: #fff; border-bottom: 1px solid var(--border);
@@ -76,7 +71,6 @@
     .panel { display: none; }
     .panel.active { display: block; }
 
-    /* Dashboard Grid */
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
       gap: 10px; margin-bottom: 16px;
@@ -96,17 +90,13 @@
     }
     .card-title { font-size: 15px; font-weight: 700; margin: 0 0 10px 0; }
 
-    /* Controls Bar */
     .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
     .controls input, .controls select {
       padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
       font-size: 14px; min-height: 40px; background: #fff;
     }
 
-    /* Tenant Form */
-    .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
     .field input, .field select {
       width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
@@ -114,7 +104,6 @@
     }
     .photo-preview { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #f1f5f9; }
 
-    /* Tenant Table */
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { border: 1px solid #cbd5e1; padding: 6px 7px; white-space: nowrap; }
@@ -147,34 +136,34 @@
     }
 
     @media print {
-      .topbar, .nav-tabs, .controls, .export-footer, .no-print { display: none !important; }
+      .topbar, .nav-tabs, .controls, .export-footer, .no-print, #sheetNextBtn { display: none !important; }
       body { background: #fff; }
       .panel { display: block !important; }
     }
-    /* কিবোর্ডের ওপরে নিচে যাওয়ার বাটন */
-#sheetNextBtn {
-  display: none;
-  position: fixed;
-  right: 18px;
-  bottom: 20px;
-  z-index: 9999;
-  width: 58px;
-  height: 48px;
-  border: none;
-  border-radius: 12px;
-  background: #0f766e;
-  color: white;
-  font-size: 28px;
-  font-weight: bold;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.25);
-}
+
+    #sheetNextBtn {
+      display: none;
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 9999;
+      width: 58px;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: #0f766e;
+      color: white;
+      font-size: 28px;
+      font-weight: bold;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-title">🏠 বাসা ভাড়া হিসাব</div>
     <div class="topbar-actions">
-      <button id="installBtn" class="btn btn-install" style="display:inline-flex;" onclick="installPWA()">📲 ইনস্টল করুন</button>
+      <button id="installBtn" class="btn btn-install" style="display:none;" onclick="installPWA()">📲 ইনস্টল করুন</button>
       <button class="btn btn-light" onclick="exportAllJSON()">ব্যাকআপ</button>
       <label class="btn btn-light" style="margin:0;">
         রিস্টোর <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
@@ -189,38 +178,29 @@
   </nav>
 
   <main class="container">
-  <!-- DASHBOARD -->
-<section id="panel-dashboard" class="panel active">
+    <section id="panel-dashboard" class="panel active">
+      <div class="controls">
+        <label for="monthSelect"><strong>মাস:</strong></label>
+        <select id="monthSelect" onchange="changeMonth(this.value)">
+          <option value="জানুয়ারি">জানুয়ারি</option>
+          <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
+          <option value="মার্চ">মার্চ</option>
+          <option value="এপ্রিল">এপ্রিল</option>
+          <option value="মে">মে</option>
+          <option value="জুন">জুন</option>
+          <option value="জুলাই">জুলাই</option>
+          <option value="আগস্ট">আগস্ট</option>
+          <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
+          <option value="অক্টোবর">অক্টোবর</option>
+          <option value="নভেম্বর">নভেম্বর</option>
+          <option value="ডিসেম্বর">ডিসেম্বর</option>
+        </select>
 
-  <div class="controls">
-    <label><strong>মাস:</strong></label>
+        <label for="yearSelect"><strong>বছর:</strong></label>
+        <select id="yearSelect" onchange="changeYear(this.value)"></select>
 
-    <select id="monthSelect" onchange="changeMonth(this.value)">
-      <option value="জানুয়ারি">জানুয়ারি</option>
-      <option value="ফেব্রুয়ারি">ফেব্রুয়ারি</option>
-      <option value="মার্চ">মার্চ</option>
-      <option value="এপ্রিল">এপ্রিল</option>
-      <option value="মে">মে</option>
-      <option value="জুন">জুন</option>
-      <option value="জুলাই">জুলাই</option>
-      <option value="আগস্ট">আগস্ট</option>
-      <option value="সেপ্টেম্বর">সেপ্টেম্বর</option>
-      <option value="অক্টোবর">অক্টোবর</option>
-      <option value="নভেম্বর">নভেম্বর</option>
-      <option value="ডিসেম্বর">ডিসেম্বর</option>
-    </select>
-
-    <label><strong>বছর:</strong></label>
-
-    <select id="yearSelect" onchange="changeYear(this.value)">
-    </select>
-
-    <button class="btn btn-primary" onclick="addHousePrompt()">
-      + নতুন বাড়ি যোগ
-    </button>
-  </div>
-
-
+        <button class="btn btn-primary" onclick="addHousePrompt()">+ নতুন বাড়ি যোগ</button>
+      </div>
 
       <div class="kpi-grid" id="kpiGrid"></div>
 
@@ -239,18 +219,15 @@
                 <th class="num">বিদ্যুৎ বিল</th>
                 <th class="num">পরিশোধ</th>
                 <th class="num">বাকি</th>
-                <th class="no-print">খুলুন</th>
+                <th class="no-print">অ্যাকশন</th>
               </tr>
             </thead>
             <tbody id="houseSummaryBody"></tbody>
           </table>
         </div>
       </div>
-        
-        
     </section>
 
-    <!-- TENANTS -->
     <section id="panel-tenants" class="panel">
       <div class="card">
         <h3 class="card-title" id="tenantFormTitle">নতুন ভাড়াটিয়া ফর্ম</h3>
@@ -322,15 +299,12 @@
       </div>
     </section>
 
-    <!-- SHEETS (140 ROWS) -->
     <section id="panel-sheets" class="panel">
       <div class="house-pills" id="housePills"></div>
       <div class="controls">
         <button class="btn btn-primary" onclick="addHousePrompt()">+ নতুন বাড়ি</button>
         <button class="btn btn-outline" onclick="addCustomColumn()">+ কাস্টম কলাম</button>
-        <button class="btn btn-success" onclick="manualSave()">
-      💾 সেভ করুন
-       </button>
+        <button class="btn btn-success" onclick="manualSave()">💾 সেভ করুন</button>
         <input id="sheetSearch" placeholder="রুম বা নাম খুঁজুন..." oninput="renderSheet()" style="min-width:180px;" />
         <span style="font-size:13px; font-weight:700; color:var(--primary-dark);">মোট ১৪০টি রো</span>
       </div>
@@ -358,34 +332,21 @@
   </main>
 
   <div class="toast" id="toast"></div>
-<button id="sheetNextBtn"
-  type="button"
-  onclick="moveToNextSheetRow()"
-  onpointerdown="event.preventDefault()">
-  ↓
-</button>
+  <button id="sheetNextBtn" type="button" onclick="moveToNextSheetRow()" onpointerdown="event.preventDefault()">↓</button>
+
   <script>
     const STORAGE_KEY = 'basa_vara_pwa_v1';
-    
-    
     const ROW_COUNT = 140;
     const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 
-function getMonthKey(month, year) {
-  return month + '-' + year;
-}
-
-function changeMonth(month) {
-  state.selectedMonth = month;
-  state.month = getMonthKey(month, state.year);
-  saveState();
-  renderAll();
-}
-
-    
     let currentPhotoData = '';
     let tenantPage = 1;
     const TENANT_PAGE_SIZE = 25;
+    let selectedSheetRow = -1;
+    let sheetKeyboardInput = null;
+    let deferredPrompt = null;
+
+    function getMonthKey(month, year) { return month + '-' + year; }
 
     function createEmptyRows() {
       return Array.from({ length: ROW_COUNT }, (_, i) => ({
@@ -399,132 +360,61 @@ function changeMonth(month) {
         electric: 0,
         prevDue: 0,
         paid: 0,
-        duePaidNote: '',
+        duePaid: 0,
         highlight: false,
         custom: {}
       }));
     }
 
-    
-function defaultState() {
-  const year = new Date().getFullYear();
-  const month = MONTHS[new Date().getMonth()] || 'জানুয়ারি';
-
-  return {
-    month: getMonthKey(month, year),
-    selectedMonth: month,
-    year: year,
-    houses: [],
-    tenants: [],
-    sheets: {},
-    activeHouseId: null
-  };
-}
-
-
-  MONTHS.forEach(m => {
-    newState.sheets[getMonthKey(m, year)] = {
-      h1: JSON.parse(JSON.stringify(h1Rows)),
-      h2: createEmptyRows()
-    };
-  });
-
-  return newState;
-}
-    
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-
-    if (!raw) return defaultState();
-
-    const parsed = JSON.parse(raw);
-
-    if (!parsed.houses || !parsed.sheets) {
-      return defaultState();
+    function defaultState() {
+      const year = new Date().getFullYear();
+      const month = MONTHS[new Date().getMonth()] || 'জানুয়ারি';
+      return {
+        month: getMonthKey(month, year),
+        selectedMonth: month,
+        year,
+        houses: [],
+        tenants: [],
+        sheets: {},
+        carryForwardDoneV2: {},
+        activeHouseId: null
+      };
     }
 
-    const currentYear = new Date().getFullYear();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.houses) || !parsed.sheets) return defaultState();
 
-    parsed.year = Number(parsed.year) || currentYear;
+        const currentYear = new Date().getFullYear();
+        parsed.year = Number(parsed.year) || currentYear;
+        parsed.tenants = Array.isArray(parsed.tenants) ? parsed.tenants : [];
+        parsed.carryForwardDoneV2 = parsed.carryForwardDoneV2 || {};
 
-    if (!Array.isArray(parsed.tenants)) {
-      parsed.tenants = [];
-    }
+        if (!parsed.selectedMonth) {
+          const oldMonth = String(parsed.month || MONTHS[new Date().getMonth()]);
+          parsed.selectedMonth = MONTHS.find(m => oldMonth.startsWith(m)) || MONTHS[new Date().getMonth()];
+        }
 
-    if (!Array.isArray(parsed.houses)) {
-      parsed.houses = [];
-    }
+        MONTHS.forEach(m => {
+          const newKey = getMonthKey(m, parsed.year);
+          if (parsed.sheets[m] && !parsed.sheets[newKey]) {
+            parsed.sheets[newKey] = parsed.sheets[m];
+          }
+        });
 
-    if (!parsed.selectedMonth) {
-      const oldMonth = String(
-        parsed.month || MONTHS[new Date().getMonth()]
-      );
-
-      const foundMonth = MONTHS.find(m =>
-        oldMonth.startsWith(m)
-      );
-
-      parsed.selectedMonth =
-        foundMonth || MONTHS[new Date().getMonth()];
-    }
-
-    MONTHS.forEach(m => {
-      const oldKey = m;
-      const newKey = getMonthKey(m, parsed.year);
-
-      if (
-        parsed.sheets[oldKey] &&
-        !parsed.sheets[newKey]
-      ) {
-        parsed.sheets[newKey] = parsed.sheets[oldKey];
+        parsed.month = getMonthKey(parsed.selectedMonth, parsed.year);
+        if (!parsed.activeHouseId && parsed.houses.length) parsed.activeHouseId = parsed.houses[0].id;
+        return parsed;
+      } catch (e) {
+        console.error('লোড করার সমস্যা:', e);
+        return defaultState();
       }
-    });
-
-    parsed.month = getMonthKey(
-      parsed.selectedMonth,
-      parsed.year
-    );
-
-    if (!parsed.activeHouseId && parsed.houses.length) {
-      parsed.activeHouseId = parsed.houses[0].id;
     }
 
-    return parsed;
-
-  } catch (e) {
-    console.error('লোড করার সমস্যা:', e);
-    return defaultState();
-  }
-}
-
-let state = loadState();
-
-
-  function clearAllMoneyColumns() {
-  if (!confirm('সতর্কতা: সব মাসের সব বাড়ির টাকার ঘর ফাঁকা করবেন?')) return;
-
-  Object.values(state.sheets || {}).forEach(monthSheets => {
-    Object.values(monthSheets || {}).forEach(rows => {
-      if (!Array.isArray(rows)) return;
-
-      rows.forEach(row => {
-        row.rent = '';
-        row.gas = '';
-        row.garbage = '';
-        row.electric = '';
-        row.prevDue = '';
-        row.paid = '';
-      });
-    });
-  });
-
-  saveState();
-  renderDashboard();
-  renderSheet();
-
-  showToast('সব মাসের টাকার ঘর ফাঁকা হয়েছে। এবার সেভ করুন।');
-}
+    let state = loadState();
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -534,160 +424,82 @@ let state = loadState();
       window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2200);
     }
 
-    
-
-
-function ensureSheet(month, houseId) {
-
-  if (!state.sheets[month]) {
-    state.sheets[month] = {};
-  }
-
-  // নতুন শিট তৈরি
-  if (
-    !Array.isArray(state.sheets[month][houseId]) ||
-    state.sheets[month][houseId].length !== ROW_COUNT
-  ) {
-    state.sheets[month][houseId] = createEmptyRows();
-  }
-
-  // নতুন সংস্করণের কপি-রেকর্ড
-  if (!state.carryForwardDoneV2) {
-    state.carryForwardDoneV2 = {};
-  }
-
-  const doneKey = month + '_' + houseId;
-
-  if (!state.carryForwardDoneV2[doneKey]) {
-
-    // আগের মাস ও বছর বের করা
-    const parts = String(month).split('-');
-    const year = Number(parts[parts.length - 1]);
-    const monthName = parts.slice(0, -1).join('-');
-
-    let monthIndex = MONTHS.indexOf(monthName);
-    let previousRows = null;
-
-    if (monthIndex >= 0 && year > 0) {
-
-      monthIndex--;
-
-      let previousYear = year;
-
-      if (monthIndex < 0) {
-        monthIndex = 11;
-        previousYear--;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (error) {
+        console.error('Save Error:', error);
+        showToast('স্টোরেজ পূর্ণ বা সেভ করা যায়নি');
+        return false;
       }
-
-      const previousMonthKey = getMonthKey(
-        MONTHS[monthIndex],
-        previousYear
-      );
-
-      previousRows =
-        state.sheets[previousMonthKey]?.[houseId];
     }
 
-    // আগের মাসের তথ্য নতুন মাসে নেওয়া
-    if (Array.isArray(previousRows)) {
+    function manualSave() {
+      if (saveState()) showToast('ফোনের স্টোরেজে তথ্য সেভ হয়েছে');
+    }
 
-      const currentRows = state.sheets[month][houseId];
+    function ensureSheet(month, houseId) {
+      if (!state.sheets[month]) state.sheets[month] = {};
+      if (!Array.isArray(state.sheets[month][houseId]) || state.sheets[month][houseId].length !== ROW_COUNT) {
+        state.sheets[month][houseId] = createEmptyRows();
+      }
 
-      // রুম নম্বর অনুযায়ী আগের মাসের রো খুঁজে নেওয়া
-      const previousRoomMap = new Map();
+      state.carryForwardDoneV2 = state.carryForwardDoneV2 || {};
+      const doneKey = month + '_' + houseId;
 
-      previousRows.forEach(oldRow => {
-        const room = String(oldRow.room || '').trim();
+      if (!state.carryForwardDoneV2[doneKey]) {
+        const parts = String(month).split('-');
+        const year = Number(parts[parts.length - 1]);
+        const monthName = parts.slice(0, -1).join('-');
+        let monthIndex = MONTHS.indexOf(monthName);
+        let previousRows = null;
 
-        if (room) {
-          previousRoomMap.set(room, oldRow);
-        }
-      });
-
-      currentRows.forEach((row, idx) => {
-
-        const room = String(row.room || '').trim();
-
-        let oldRow = room
-          ? previousRoomMap.get(room)
-          : previousRows[idx];
-
-        if (!oldRow) return;
-
-        // রুম নম্বর
-        if (!String(row.room || '').trim()) {
-          row.room = oldRow.room || '';
+        if (monthIndex >= 0 && year > 0) {
+          monthIndex--;
+          let previousYear = year;
+          if (monthIndex < 0) { monthIndex = 11; previousYear--; }
+          previousRows = state.sheets[getMonthKey(MONTHS[monthIndex], previousYear)]?.[houseId];
         }
 
-        // ভাড়াটিয়ার স্থায়ী তথ্য
-        if (!String(row.tenantName || '').trim()) {
-          row.tenantName = oldRow.tenantName || '';
-        }
+        if (Array.isArray(previousRows)) {
+          const currentRows = state.sheets[month][houseId];
+          const previousRoomMap = new Map();
+          previousRows.forEach(oldRow => {
+            const room = String(oldRow.room || '').trim();
+            if (room) previousRoomMap.set(room, oldRow);
+          });
 
-        if (!String(row.phone || '').trim()) {
-          row.phone = oldRow.phone || '';
-        }
+          currentRows.forEach((row, idx) => {
+            const room = String(row.room || '').trim();
+            const oldRow = room ? previousRoomMap.get(room) : previousRows[idx];
+            if (!oldRow) return;
 
-        // মূল ভাড়া ও বিল
-        if (!Number(row.rent)) {
-          row.rent = Number(oldRow.rent) || 0;
-        }
+            if (!String(row.room || '').trim()) row.room = oldRow.room || '';
+            if (!String(row.tenantName || '').trim()) row.tenantName = oldRow.tenantName || '';
+            if (!String(row.phone || '').trim()) row.phone = oldRow.phone || '';
+            if (!Number(row.rent)) row.rent = Number(oldRow.rent) || 0;
+            if (!Number(row.gas)) row.gas = Number(oldRow.gas) || 0;
+            if (!Number(row.garbage)) row.garbage = Number(oldRow.garbage) || 0;
+            row.electric = 0;
 
-        if (!Number(row.gas)) {
-          row.gas = Number(oldRow.gas) || 0;
-        }
-
-        if (!Number(row.garbage)) {
-          row.garbage = Number(oldRow.garbage) || 0;
-        }
-
-        // নতুন মাসে বিদ্যুৎ বিল ফাঁকা
-        row.electric = 0;
-
-        // আগের মাসের হিসাবের তথ্য
-        if (!Number(row.prevDue)) {
-          row.prevDue = Number(oldRow.prevDue) || 0;
-        }
-
-        if (!Number(row.paid)) {
-          row.paid = Number(oldRow.paid) || 0;
-        }
-
-        if (!Number(row.duePaid)) {
-          row.duePaid = Number(oldRow.duePaid) || 0;
-        }
-
-        // সার্ভিস চার্জ ও অন্যান্য কাস্টম কলাম
-        row.custom = row.custom || {};
-
-        if (oldRow.custom) {
-          Object.keys(oldRow.custom).forEach(col => {
-
-            const currentValue = row.custom[col];
-
-            if (
-              currentValue === undefined ||
-              currentValue === null ||
-              currentValue === ''
-            ) {
-              row.custom[col] = oldRow.custom[col];
+            row.custom = row.custom || {};
+            if (oldRow.custom) {
+              Object.keys(oldRow.custom).forEach(col => {
+                if (row.custom[col] === undefined || row.custom[col] === null || row.custom[col] === '') {
+                  row.custom[col] = oldRow.custom[col];
+                }
+              });
             }
-
           });
         }
 
-      });
+        state.carryForwardDoneV2[doneKey] = true;
+        saveState();
+      }
+
+      return state.sheets[month][houseId];
     }
-
-    // এই মাসের কপি সম্পন্ন
-    state.carryForwardDoneV2[doneKey] = true;
-
-    saveState();
-  }
-
-  return state.sheets[month][houseId];
-}
-
 
     function switchTab(tab) {
       document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -696,12 +508,19 @@ function ensureSheet(month, houseId) {
       renderAll();
     }
 
+    function changeMonth(month) {
+      state.selectedMonth = month;
+      state.month = getMonthKey(month, state.year);
+      saveState();
+      renderAll();
+    }
+
     function changeYear(year) {
-  state.year = Number(year);
-  state.month = getMonthKey(state.selectedMonth, state.year);
-  saveState();
-  renderAll();
-}
+      state.year = Number(year);
+      state.month = getMonthKey(state.selectedMonth, state.year);
+      saveState();
+      renderAll();
+    }
 
     function addHousePrompt() {
       const name = prompt('নতুন বাড়ির নাম লিখুন:');
@@ -726,259 +545,157 @@ function ensureSheet(month, houseId) {
       renderSheet();
       showToast('কাস্টম কলাম যুক্ত হয়েছে');
     }
-   
-    
- 
- function computeRow(r) {
-  const rent = Number(r.rent) || 0;
-  const gas = Number(r.gas) || 0;
-  const garbage = Number(r.garbage) || 0;
-  const electric = Number(r.electric) || 0;
-  const prevDue = Number(r.prevDue) || 0;
-  const paid = Number(r.paid) || 0;
-  const duePaid = Number(r.duePaid) || 0;
 
-  const isEmptyRoom = String(r.tenantName || '').trim() === 'খালি'
-    || !String(r.tenantName || '').trim();
+    function computeRow(r) {
+      const rent = Number(r.rent) || 0;
+      const gas = Number(r.gas) || 0;
+      const garbage = Number(r.garbage) || 0;
+      const electric = Number(r.electric) || 0;
+      const prevDue = Number(r.prevDue) || 0;
+      const paid = Number(r.paid) || 0;
+      const duePaid = Number(r.duePaid) || 0;
 
-  const isExcluded = r.highlight || isEmptyRoom;
+      const isEmptyRoom = !String(r.tenantName || '').trim() || String(r.tenantName || '').trim() === 'খালি';
+      const isExcluded = Boolean(r.highlight) || isEmptyRoom;
 
-  const currentTotal = (isExcluded ? 0 : rent)
-    + gas + garbage + electric;
+      const currentTotal = (isExcluded ? 0 : rent) + gas + garbage + electric;
+      const previousDueRemaining = Math.max(0, prevDue - duePaid);
+      const currentDue = isExcluded ? 0 : Math.max(0, currentTotal - paid);
+      const grandTotal = currentTotal + prevDue;
+      const due = isExcluded ? 0 : currentDue + previousDueRemaining;
 
-  const previousDueRemaining = Math.max(0, prevDue - duePaid);
-
-  const currentDue = isExcluded
-    ? 0
-    : Math.max(0, currentTotal - paid);
-
-  const grandTotal = currentTotal + prevDue;
-
-  const due = isExcluded
-    ? 0
-    : currentDue + previousDueRemaining;
-
-  return {
-    rent, gas, garbage, electric,
-    prevDue, paid, duePaid,
-    currentTotal, currentDue,
-    previousDueRemaining,
-    grandTotal, due
-  };
-}
-
+      return { rent, gas, garbage, electric, prevDue, paid, duePaid, currentTotal, currentDue, previousDueRemaining, grandTotal, due };
+    }
 
     function renderDashboard() {
-  const monthSelect = document.getElementById('monthSelect');
-  const yearSelect = document.getElementById('yearSelect');
+      const monthSelect = document.getElementById('monthSelect');
+      const yearSelect = document.getElementById('yearSelect');
+      if (monthSelect) monthSelect.value = state.selectedMonth;
+      if (yearSelect) {
+        const currentYear = new Date().getFullYear();
+        const startYear = Math.min(currentYear - 5, Number(state.year) - 1);
+        const endYear = Math.max(currentYear + 5, Number(state.year) + 1);
+        yearSelect.innerHTML = '';
+        for (let y = startYear; y <= endYear; y++) {
+          const option = document.createElement('option');
+          option.value = y;
+          option.textContent = y;
+          yearSelect.appendChild(option);
+        }
+        yearSelect.value = String(state.year);
+      }
 
-  if (monthSelect) {
-    monthSelect.value = state.selectedMonth;
-  }
+      let totalRent = 0, totalGas = 0, totalGarbage = 0, totalElectric = 0, totalPaid = 0, totalDue = 0;
+      let activeTenants = 0, vacantRooms = 0, vacantAmount = 0;
 
-  if (yearSelect) {
-    const currentYear = new Date().getFullYear();
-    const startYear = Math.min(currentYear - 5, Number(state.year) - 1);
-    const endYear = Math.max(currentYear + 5, Number(state.year) + 1);
+      const tbody = document.getElementById('houseSummaryBody');
+      tbody.innerHTML = '';
 
-    yearSelect.innerHTML = '';
+      state.houses.forEach(h => {
+        const rows = ensureSheet(state.month, h.id);
+        let hRent = 0, hGas = 0, hGarbage = 0, hElectric = 0, hPaid = 0, hDue = 0, hActive = 0, hVacant = 0;
 
-    for (let y = startYear; y <= endYear; y++) {
-      const option = document.createElement('option');
-      option.value = y;
-      option.textContent = y;
-      yearSelect.appendChild(option);
+        rows.forEach(r => {
+          const c = computeRow(r);
+          const hasTenant = (r.tenantName || '').trim().length > 0 && (r.tenantName || '').trim() !== 'খালি';
+          if (hasTenant && !r.highlight) {
+            hActive++; activeTenants++; hRent += c.rent;
+          } else if (r.highlight || (!hasTenant && c.rent > 0)) {
+            hVacant++; vacantAmount += c.rent;
+          }
+          hGas += c.gas; hGarbage += c.garbage; hElectric += c.electric; hPaid += c.paid; hDue += c.due;
+        });
+
+        totalRent += hRent; totalGas += hGas; totalGarbage += hGarbage; totalElectric += hElectric; totalPaid += hPaid; totalDue += hDue;
+        vacantRooms += hVacant;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${h.name}</td>
+          <td class="num">${hActive.toLocaleString('bn-BD')}</td>
+          <td class="num">${hVacant.toLocaleString('bn-BD')}</td>
+          <td class="num">${hRent.toLocaleString('bn-BD')}</td>
+          <td class="num">${hGas.toLocaleString('bn-BD')}</td>
+          <td class="num">${hGarbage.toLocaleString('bn-BD')}</td>
+          <td class="num">${hElectric.toLocaleString('bn-BD')}</td>
+          <td class="num">${hPaid.toLocaleString('bn-BD')}</td>
+          <td class="num">${hDue.toLocaleString('bn-BD')}</td>
+          <td class="no-print">
+            <button class="btn btn-outline" onclick="openHouseSheet('${h.id}')">খুলুন</button>
+            <button class="btn btn-outline" onclick="renameHouse('${h.id}')">রিনেম</button>
+            <button class="btn btn-danger" onclick="deleteHouse('${h.id}')">ডিলিট</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const totalRooms = state.houses.reduce((total, h) => {
+        const rows = ensureSheet(state.month, h.id);
+        return total + rows.filter(r => String(r.room || '').trim() !== '').length;
+      }, 0);
+
+      const totalBaseRentAllRooms = state.houses.reduce((total, h) => {
+        const rows = ensureSheet(state.month, h.id);
+        return total + rows.filter(r => String(r.room || '').trim() !== '').reduce((sum, r) => sum + (Number(r.rent) || 0), 0);
+      }, 0);
+
+      const kpis = [
+        ['মোট বাড়ি সংখ্যা', state.houses.length.toLocaleString('bn-BD'), 'একাধিক শিট'],
+        ['মোট রুম সংখ্যা', totalRooms.toLocaleString('bn-BD'), 'মাসিক হিসাবের রুম নম্বর থেকে'],
+        ['সক্রিয় ভাড়াটিয়া', activeTenants.toLocaleString('bn-BD'), 'মাসিক হিসাব থেকে'],
+        ['চলতি মোট ভাড়া', '৳' + totalRent.toLocaleString('bn-BD'), 'বিল বাদে মূল ভাড়া'],
+        ['বাসা খালির সংখ্যা', vacantRooms.toLocaleString('bn-BD'), 'হাইলাইট/খালি'],
+        ['বাসা খালির পরিমাণ', '৳' + vacantAmount.toLocaleString('bn-BD'), 'আনুমানিক'],
+        ['চলতি সর্বমোট', '৳' + (totalRent + totalGas + totalGarbage + totalElectric).toLocaleString('bn-BD'), 'মূল + গ্যাস + ময়লা + বিদ্যুৎ'],
+        ['সর্বমোট ভাড়া', '৳' + totalBaseRentAllRooms.toLocaleString('bn-BD'), 'রুম নম্বর দেওয়া সব রুমের মূল ভাড়া'],
+        ['মোট আদায়', '৳' + totalPaid.toLocaleString('bn-BD'), 'চলতি মাসে জমা'],
+        ['মোট বকেয়া', '৳' + totalDue.toLocaleString('bn-BD'), 'এখনো পাওনা']
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = kpis.map(([label, val, sub]) => `
+        <button class="kpi-card" onclick="switchTab('sheets')">
+          <div class="kpi-label">${label}</div>
+          <div class="kpi-value">${val}</div>
+          <div class="kpi-sub">${sub}</div>
+        </button>
+      `).join('');
     }
 
-    yearSelect.value = String(state.year);
-  }
-
-let totalRent = 0;
-let totalGas = 0;
-let totalGarbage = 0;
-let totalElectric = 0;
-let totalPaid = 0;
-let totalDue = 0;
-let activeRooms = 0;
-let activeTenants = 0;
-let vacantRooms = 0;
-let vacantAmount = 0;
-
-
-  const tbody = document.getElementById('houseSummaryBody');
-  tbody.innerHTML = '';
-
-  state.houses.forEach(h => {
-    const rows = ensureSheet(state.month, h.id);
-
-    let hRent = 0;
-    let hGas = 0;
-    let hGarbage = 0;
-    let hElectric = 0;
-    let hPaid = 0;
-    let hDue = 0;
-    let hActive = 0;
-    let hVacant = 0;
-
-    rows.forEach(r => {
-      const c = computeRow(r);
-      const hasTenant = (r.tenantName || '').trim().length > 0;
-
-      if (hasTenant && !r.highlight) {
-  hActive++;
-  activeTenants++;
-  hRent += c.rent;
-} else if (r.highlight || (!hasTenant && c.rent > 0)) {
-  hVacant++;
-  vacantAmount += c.rent;
-}
-
-      hGas += c.gas;
-      hGarbage += c.garbage;
-      hElectric += c.electric;
-      hPaid += c.paid;
-      hDue += c.due;
-    });
-
-    totalRent += hRent;
-    totalGas += hGas;
-    totalGarbage += hGarbage;
-    totalElectric += hElectric;
-    totalPaid += hPaid;
-    totalDue += hDue;
-    activeRooms += hActive;
-    vacantRooms += hVacant;
-
-    const tr = document.createElement('tr');
-
-    tr.innerHTML = `
-  <td>${h.name}</td>
-  <td class="num">${hActive.toLocaleString('bn-BD')}</td>
-  <td class="num">${hVacant.toLocaleString('bn-BD')}</td>
-  <td class="num">${hRent.toLocaleString('bn-BD')}</td>
-  <td class="num">${hGas.toLocaleString('bn-BD')}</td>
-  <td class="num">${hGarbage.toLocaleString('bn-BD')}</td>
-  <td class="num">${hElectric.toLocaleString('bn-BD')}</td>
-  <td class="num">${hPaid.toLocaleString('bn-BD')}</td>
-  <td class="num">${hDue.toLocaleString('bn-BD')}</td>
-  <td>
-  <button class="btn btn-danger"
-    onclick="deleteHouse('${h.id}')">
-    ডিলিট
-  </button>
-</td>
-`;
-tbody.appendChild(tr);
-});
-
-  const kpis = [
-    ['মোট বাড়ি সংখ্যা', (Array.isArray(state.houses) ? state.houses.length : 0).toLocaleString('bn-BD'), 'একাধিক শিট'],
-    ['মোট রোম সংখ্যা', state.houses.reduce((total, h) => {
-  const rows = ensureSheet(state.month, h.id);
-  return total + rows.filter(r => String(r.room || '').trim() !== '').length;
-}, 0).toLocaleString('bn-BD'), 'মাসিক হিসাবের রুম নম্বর থেকে'],
-    ['সক্রিয় ভাড়াটিয়া', activeTenants.toLocaleString('bn-BD'), 'মাসিক হিসাব থেকে'],
-    ['চলতি মোট ভাড়া', '৳' + totalRent.toLocaleString('bn-BD'), 'বিল বাদে মূল ভাড়া'],
-    ['বাসা খালির সংখ্যা', vacantRooms, 'হাইলাইট/খালি'],
-    ['বাসা খালির পরিমাণ', '৳' + vacantAmount.toLocaleString('bn-BD'), 'আনুমানিক'],
-    ['চলতি সর্বমোট', '৳' + (totalRent + totalGas + totalGarbage + totalElectric).toLocaleString('bn-BD'), 'মূল + গ্যাস + ময়লা + বিদ্যুৎ'],
-    ['সর্বমোট ভাড়া', '৳' + state.houses.reduce((total, h) => {
-  const rows = ensureSheet(state.month, h.id);
-  return total + rows
-    .filter(r => String(r.room || '').trim() !== '')
-    .reduce((sum, r) => sum + (Number(r.rent) || 0), 0);
-}, 0).toLocaleString('bn-BD'), 'রুম নম্বর দেওয়া সব রুমের মূল ভাড়া'],
-    ['মোট আদায়', '৳' + totalPaid.toLocaleString('bn-BD'), 'চলতি মাসে জমা'],
-    ['মোট বকেয়া', '৳' + totalDue.toLocaleString('bn-BD'), 'এখনো পাওনা']
-  ];
-
-  document.getElementById('kpiGrid').innerHTML = kpis.map(([label, val, sub]) => `
-    <button class="kpi-card" onclick="switchTab('sheets')">
-      <div class="kpi-label">${label}</div>
-      <div class="kpi-value">${val}</div>
-      <div class="kpi-sub">${sub}</div>
-    </button>
-  `).join('');
-}
-
-    function openHouseSheet(houseId){
-  state.activeHouseId = houseId;
-  saveState();
-  switchTab('sheets');
-}
-
-function renameHouse(houseId) {
-  const house = state.houses.find(h => h.id === houseId);
-  if (!house) return;
-
-  const newName = prompt('নতুন বাড়ির নাম লিখুন:', house.name);
-
-  if (newName === null || !newName.trim()) return;
-
-  house.name = newName.trim();
-
-  saveState();
-  renderAll();
-
-  showToast('বাড়ির নাম পরিবর্তন হয়েছে');
-}
-
-function deleteHouse(houseId) {
-  const house = state.houses.find(h => h.id === houseId);
-  if (!house) return;
-
-  const linkedTenants = state.tenants.filter(
-    t => t.houseId === houseId
-  ).length;
-
-  const ok = confirm(
-    'আপনি কি "' + house.name + '" মুছে ফেলতে চান?\n\n' +
-    'সংশ্লিষ্ট ভাড়াটিয়া: ' + linkedTenants +
-    '\nএই বাড়ির সব মাসের হিসাবও মুছে যাবে।'
-  );
-
-  if (!ok) return;
-
-  // বাড়ি মুছে ফেলা
-  state.houses = state.houses.filter(
-    h => h.id !== houseId
-  );
-
-  // সংশ্লিষ্ট ভাড়াটিয়া মুছে ফেলা
-  state.tenants = state.tenants.filter(
-    t => t.houseId !== houseId
-  );
-
-  // সব মাসের শিট মুছে ফেলা
-  Object.keys(state.sheets).forEach(month => {
-    if (state.sheets[month]) {
-      delete state.sheets[month][houseId];
+    function openHouseSheet(houseId) {
+      state.activeHouseId = houseId;
+      saveState();
+      switchTab('sheets');
     }
-  });
 
-  // Carry Forward রেকর্ড মুছে ফেলা
-  if (state.carryForwardDoneV2) {
-  Object.keys(state.carryForwardDoneV2).forEach(key => {
-    if (key.endsWith('_' + houseId)) {
-      delete state.carryForwardDoneV2[key];
+    function renameHouse(houseId) {
+      const house = state.houses.find(h => h.id === houseId);
+      if (!house) return;
+      const newName = prompt('নতুন বাড়ির নাম লিখুন:', house.name);
+      if (newName === null || !newName.trim()) return;
+      house.name = newName.trim();
+      saveState();
+      renderAll();
+      showToast('বাড়ির নাম পরিবর্তন হয়েছে');
     }
-  });
-}
 
+    function deleteHouse(houseId) {
+      const house = state.houses.find(h => h.id === houseId);
+      if (!house) return;
+      const linkedTenants = state.tenants.filter(t => t.houseId === houseId).length;
+      const ok = confirm(`আপনি কি "${house.name}" মুছে ফেলতে চান?\n\nসংশ্লিষ্ট ভাড়াটিয়া: ${linkedTenants}\nএই বাড়ির সব মাসের হিসাবও মুছে যাবে।`);
+      if (!ok) return;
 
-  // সক্রিয় বাড়ি নির্বাচন
-  if (state.activeHouseId === houseId) {
-    state.activeHouseId = state.houses.length
-      ? state.houses[0].id
-      : '';
-  }
-
-  saveState();
-  renderAll();
-
-  showToast('বাড়ি ও সংশ্লিষ্ট হিসাব মুছে ফেলা হয়েছে');
-}
-
+      state.houses = state.houses.filter(h => h.id !== houseId);
+      state.tenants = state.tenants.filter(t => t.houseId !== houseId);
+      Object.keys(state.sheets).forEach(month => { if (state.sheets[month]) delete state.sheets[month][houseId]; });
+      if (state.carryForwardDoneV2) {
+        Object.keys(state.carryForwardDoneV2).forEach(key => { if (key.endsWith('_' + houseId)) delete state.carryForwardDoneV2[key]; });
+      }
+      if (state.activeHouseId === houseId) state.activeHouseId = state.houses.length ? state.houses[0].id : null;
+      saveState();
+      renderAll();
+      showToast('বাড়ি ও সংশ্লিষ্ট হিসাব মুছে ফেলা হয়েছে');
+    }
 
     function populateHouseSelects() {
       const opts = state.houses.map(h => `<option value="${h.id}">${h.name}</option>`).join('');
@@ -1007,78 +724,41 @@ function deleteHouse(houseId) {
       reader.readAsDataURL(file);
     }
 
-    
-
-let hasUnsavedChanges = false;
-
-function saveState() {
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(state)
-    );
-
-    hasUnsavedChanges = false;
-    return true;
-
-  } catch (error) {
-    console.error('Save Error:', error);
-    showToast('তথ্য সেভ করা যায়নি');
-    return false;
-  }
-}
-
-
-
-function manualSave() {
-  const saved = saveState();
-
-  if (saved) {
-    showToast('ফোনের স্টোরেজে তথ্য সেভ হয়েছে');
-  }
-}
-
-        
-function saveTenant(event) {
-  event.preventDefault();
-
-  const id = document.getElementById('tenantId').value || ('t_' + Date.now());
-
-  const obj = {
-    id,
-    houseId: document.getElementById('tHouse').value,
-    room: document.getElementById('tRoom').value.trim(),
-    name: document.getElementById('tName').value.trim(),
-    phone: document.getElementById('tPhone').value.trim(),
-    gender: document.getElementById('tGender').value,
-    father: document.getElementById('tFather').value.trim(),
-    mother: document.getElementById('tMother').value.trim(),
-    religion: document.getElementById('tReligion').value,
-    nationality: document.getElementById('tNationality').value.trim() || 'বাংলাদেশী',
-    marital: document.getElementById('tMarital').value,
-    village: document.getElementById('tVillage').value.trim(),
-    post: document.getElementById('tPost').value.trim(),
-    union: document.getElementById('tUnion').value.trim(),
-    upazila: document.getElementById('tUpazila').value.trim(),
-    district: document.getElementById('tDistrict').value.trim(),
-    nid: document.getElementById('tNid').value.trim(),
-    family: Number(document.getElementById('tFamily').value) || 1,
-    moveIn: document.getElementById('tMoveIn').value,
-    status: document.getElementById('tStatus').value,
-    photo: currentPhotoData
-  };
-
-  const idx = state.tenants.findIndex(t => t.id === id);
-  if (idx >= 0) state.tenants[idx] = obj;
-  else state.tenants.unshift(obj);
-
-  saveState();
-  resetTenantForm();
-  renderDashboard();
-  renderTenants();
-  showToast('ভাড়াটিয়ার তথ্য যোগ হয়েছে—এখন সেভ করুন');
-}
-
+    function saveTenant(event) {
+      event.preventDefault();
+      const id = document.getElementById('tenantId').value || ('t_' + Date.now());
+      const obj = {
+        id,
+        houseId: document.getElementById('tHouse').value,
+        room: document.getElementById('tRoom').value.trim(),
+        name: document.getElementById('tName').value.trim(),
+        phone: document.getElementById('tPhone').value.trim(),
+        gender: document.getElementById('tGender').value,
+        father: document.getElementById('tFather').value.trim(),
+        mother: document.getElementById('tMother').value.trim(),
+        religion: document.getElementById('tReligion').value,
+        nationality: document.getElementById('tNationality').value.trim() || 'বাংলাদেশী',
+        marital: document.getElementById('tMarital').value,
+        village: document.getElementById('tVillage').value.trim(),
+        post: document.getElementById('tPost').value.trim(),
+        union: document.getElementById('tUnion').value.trim(),
+        upazila: document.getElementById('tUpazila').value.trim(),
+        district: document.getElementById('tDistrict').value.trim(),
+        nid: document.getElementById('tNid').value.trim(),
+        family: Number(document.getElementById('tFamily').value) || 1,
+        moveIn: document.getElementById('tMoveIn').value,
+        status: document.getElementById('tStatus').value,
+        photo: currentPhotoData
+      };
+      const idx = state.tenants.findIndex(t => t.id === id);
+      if (idx >= 0) state.tenants[idx] = obj;
+      else state.tenants.unshift(obj);
+      saveState();
+      resetTenantForm();
+      renderDashboard();
+      renderTenants();
+      showToast('ভাড়াটিয়ার তথ্য সংরক্ষণ হয়েছে');
+    }
 
     function resetTenantForm() {
       document.getElementById('tenantForm').reset();
@@ -1161,214 +841,118 @@ function saveTenant(event) {
         <button class="btn btn-outline" ${tenantPage >= totalPages ? 'disabled' : ''} onclick="tenantPage++;renderTenants()">পরের</button>
       `;
     }
-  
-let selectedSheetRow = -1;
 
-function showAmount(value) {
-  const n = Number(value) || 0;
-  return n === 0 ? '' : n.toLocaleString('bn-BD');
-}
+    function showAmount(value) {
+      const n = Number(value) || 0;
+      return n === 0 ? '' : n.toLocaleString('bn-BD');
+    }
 
-function renderSheet() {
-  const pills = document.getElementById('housePills');
+    function renderSheet() {
+      const pills = document.getElementById('housePills');
+      pills.innerHTML = state.houses.map(h => `
+        <button class="house-pill ${h.id === state.activeHouseId ? 'active' : ''}" onclick="openHouseSheet('${h.id}')">${h.name}</button>
+      `).join('');
 
-  pills.innerHTML = state.houses.map(h => `
-    <button class="house-pill ${h.id === state.activeHouseId ? 'active' : ''}"
-      onclick="openHouseSheet('${h.id}')">${h.name}</button>
-  `).join('');
+      const house = state.houses.find(h => h.id === state.activeHouseId) || state.houses[0];
+      if (!house) {
+        document.getElementById('sheetHead').innerHTML = '';
+        document.getElementById('sheetBody').innerHTML = '<tr><td style="padding:16px;text-align:center;">প্রথমে "+ নতুন বাড়ি" বাটনে ক্লিক করে একটি বাড়ি যোগ করুন।</td></tr>';
+        document.getElementById('sheetFoot').innerHTML = '';
+        return;
+      }
 
-  const house = state.houses.find(h => h.id === state.activeHouseId) || state.houses[0];
-  if (!house) return;
+      state.activeHouseId = house.id;
+      const customCols = house.customCols || [];
+      const rows = ensureSheet(state.month, house.id);
+      const q = (document.getElementById('sheetSearch').value || '').toLowerCase();
 
-  state.activeHouseId = house.id;
+      document.getElementById('sheetHead').innerHTML = `
+        <tr>
+          <th>ক্রমিক</th><th>রুম নং</th><th>ভাড়াটিয়া নাম</th><th>মোবাইল নং</th>
+          <th>বাসা ভাড়া</th><th>গ্যাস বিল</th><th>ময়লা বিল</th><th>বিদ্যুৎ বিল</th>
+          ${customCols.map(c => `<th>${c}</th>`).join('')}
+          <th>চলতি মোট</th><th>পূর্বের বাকি</th><th>সর্ব মোট</th><th>পরিশোধ</th><th>বাকি</th><th>বাকি পরিশোধ</th><th>মার্ক</th>
+        </tr>
+      `;
 
-  const customCols = house.customCols || [];
-  const rows = ensureSheet(state.month, house.id);
-  const q = (document.getElementById('sheetSearch').value || '').toLowerCase();
+      let sumRent = 0, sumGas = 0, sumGarbage = 0, sumElectric = 0, sumCurr = 0, sumPrev = 0, sumGrand = 0, sumPaid = 0, sumDue = 0;
+      const tbody = document.getElementById('sheetBody');
+      tbody.innerHTML = '';
+      const zeroBlank = v => Number(v) === 0 ? '' : Number(v);
 
-  document.getElementById('sheetHead').innerHTML = `
-    <tr>
-      <th>ক্রমিক</th>
-      <th>রুম নং</th>
-      <th>ভাড়াটিয়া নাম</th>
-      <th>মোবাইল নং</th>
-      <th>বাসা ভাড়া</th>
-      <th>গ্যাস বিল</th>
-      <th>ময়লা বিল</th>
-      <th>বিদ্যুৎ বিল</th>
-      ${customCols.map(c => `<th>${c}</th>`).join('')}
-      <th>চলতি মোট</th>
-      <th>পূর্বের বাকি</th>
-      <th>সর্ব মোট</th>
-      <th>পরিশোধ</th>
-      <th>বাকি</th>
-      <th>বাকি পরিশোধ</th>
-      <th>মার্ক</th>
-    </tr>
-  `;
+      rows.forEach((r, idx) => {
+        const c = computeRow(r);
+        sumRent += (r.highlight ? 0 : c.rent);
+        sumGas += c.gas; sumGarbage += c.garbage; sumElectric += c.electric;
+        sumCurr += c.currentTotal; sumPrev += c.prevDue; sumGrand += c.grandTotal;
+        sumPaid += c.paid; sumDue += c.due;
 
-  let sumRent = 0;
-  let sumGas = 0;
-  let sumGarbage = 0;
-  let sumElectric = 0;
-  let sumCurr = 0;
-  let sumPrev = 0;
-  let sumGrand = 0;
-  let sumPaid = 0;
-  let sumDue = 0;
+        if (q && !(String(r.room).toLowerCase().includes(q) || String(r.tenantName).toLowerCase().includes(q))) return;
 
-  const tbody = document.getElementById('sheetBody');
-  tbody.innerHTML = '';
+        const tr = document.createElement('tr');
+        tr.dataset.rowIndex = idx;
+        if (r.highlight) tr.className = 'row-highlight';
 
-  rows.forEach((r, idx) => {
-    const c = computeRow(r);
+        tr.innerHTML = `
+          <td class="num row-selector" style="cursor:pointer;font-weight:bold;background:#dbeafe;" onclick="selectSheetRow(${idx})">${(idx + 1).toLocaleString('bn-BD')}</td>
+          <td><input class="cell-input" style="width:68px;" value="${r.room || ''}" onchange="updateCell(${idx},'room',this.value)" /></td>
+          <td><input class="cell-input" style="width:130px;" value="${r.tenantName || ''}" onchange="updateCell(${idx},'tenantName',this.value)" /></td>
+          <td><input class="cell-input" style="width:115px;" value="${r.phone || ''}" onchange="updateCell(${idx},'phone',this.value)" /></td>
+          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.rent)}" onchange="updateCell(${idx},'rent',Number(this.value)||0)" /></td>
+          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.gas)}" onchange="updateCell(${idx},'gas',Number(this.value)||0)" /></td>
+          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.garbage)}" onchange="updateCell(${idx},'garbage',Number(this.value)||0)" /></td>
+          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.electric)}" onchange="updateCell(${idx},'electric',Number(this.value)||0)" /></td>
+          ${customCols.map(col => `<td><input class="cell-input" value="${(r.custom && r.custom[col]) || ''}" onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\\'")}',this.value)" /></td>`).join('')}
+          <td class="num">${showAmount(c.currentTotal)}</td>
+          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.prevDue)}" onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
+          <td class="num">${showAmount(c.grandTotal)}</td>
+          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.paid)}" onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
+          <td class="num">${showAmount(c.due)}</td>
+          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.duePaid)}" onchange="updateCell(${idx},'duePaid',Number(this.value)||0)" /></td>
+          <td style="text-align:center;"><input type="checkbox" ${r.highlight ? 'checked' : ''} onchange="updateCell(${idx},'highlight',this.checked)" /></td>
+        `;
+        tbody.appendChild(tr);
+      });
 
-    sumRent += (r.highlight ? 0 : c.rent);
-    sumGas += c.gas;
-    sumGarbage += c.garbage;
-    sumElectric += c.electric;
-    sumCurr += c.currentTotal;
-    sumPrev += c.prevDue;
-    sumGrand += c.grandTotal;
-    sumPaid += c.paid;
-    sumDue += c.due;
+      selectSheetRow(selectedSheetRow);
 
-    if (q && !(
-      String(r.room).toLowerCase().includes(q) ||
-      String(r.tenantName).toLowerCase().includes(q)
-    )) return;
+      document.getElementById('sheetFoot').innerHTML = `
+        <tr class="total-row">
+          <td colspan="4">সর্বমোট</td>
+          <td class="num">${sumRent.toLocaleString('bn-BD')}</td>
+          <td class="num">${sumGas.toLocaleString('bn-BD')}</td>
+          <td class="num">${sumGarbage.toLocaleString('bn-BD')}</td>
+          <td class="num">${sumElectric.toLocaleString('bn-BD')}</td>
+          ${customCols.map(() => '<td></td>').join('')}
+          <td class="num">${sumCurr.toLocaleString('bn-BD')}</td>
+          <td class="num">${sumPrev.toLocaleString('bn-BD')}</td>
+          <td class="num">${sumGrand.toLocaleString('bn-BD')}</td>
+          <td class="num">${sumPaid.toLocaleString('bn-BD')}</td>
+          <td class="num">${sumDue.toLocaleString('bn-BD')}</td>
+          <td colspan="2"></td>
+        </tr>
+      `;
+    }
 
-    const tr = document.createElement('tr');
-    tr.dataset.rowIndex = idx;
+    function selectSheetRow(index) {
+      selectedSheetRow = index;
+      document.querySelectorAll('#sheetBody tr').forEach(row => row.querySelectorAll('td').forEach(td => { td.style.backgroundColor = ''; }));
+      const selected = document.querySelector(`#sheetBody tr[data-row-index="${index}"]`);
+      if (selected) selected.querySelectorAll('td').forEach(td => { td.style.backgroundColor = '#bfdbfe'; });
+    }
 
-    if (r.highlight) tr.className = 'row-highlight';
-
-  
-    const zeroBlank = v => Number(v) === 0 ? '' : Number(v);
-    
-    tr.innerHTML = `   
-  <td class="num row-selector"
-  style="cursor:pointer;font-weight:bold;background:#dbeafe;"
-  onclick="selectSheetRow(${idx})">
-  ${(idx + 1).toLocaleString('bn-BD')}
-</td>
-
-      <td><input class="cell-input" style="width:68px;"
-        value="${r.room || ''}"
-        onchange="updateCell(${idx},'room',this.value)" /></td>
-
-      <td><input class="cell-input" style="width:130px;"
-        value="${r.tenantName || ''}"
-        onchange="updateCell(${idx},'tenantName',this.value)" /></td>
-
-      <td><input class="cell-input" style="width:115px;"
-        value="${r.phone || ''}"
-        onchange="updateCell(${idx},'phone',this.value)" /></td>
-
-      <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.rent)}"
-        onchange="updateCell(${idx},'rent',Number(this.value)||0)" /></td>
-
-      <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.gas)}"
-        onchange="updateCell(${idx},'gas',Number(this.value)||0)" /></td>
-
-      <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.garbage)}"
-        onchange="updateCell(${idx},'garbage',Number(this.value)||0)" /></td>
-
-      <td><input class="cell-input cell-num" type="number"
-        value="${zeroBlank(r.electric)}"
-        onchange="updateCell(${idx},'electric',Number(this.value)||0)" /></td>
-
-      ${customCols.map(col => `
-        <td><input class="cell-input"
-          value="${(r.custom && r.custom[col]) || ''}"
-          onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\\'")}',this.value)" /></td>
-      `).join('')}
-
-      <td class="num">${showAmount(c.currentTotal)}</td>
-
-      <td><input class="cell-input cell-num" type="number"
-  value="${zeroBlank(r.prevDue)}"
-  onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
-
-      <td class="num">${showAmount(c.grandTotal)}</td>
-
-      <td><input class="cell-input cell-num" type="number"
-  value="${zeroBlank(r.paid)}"
-  onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
-
-      <td class="num">${showAmount(c.due)}</td>
-
-      <td><input class="cell-input cell-num" type="number"
-  value="${zeroBlank(r.duePaid)}"
-  onchange="updateCell(${idx},'duePaid',Number(this.value)||0)" /></td>
-
-      <td style="text-align:center;">
-        <input type="checkbox" ${r.highlight ? 'checked' : ''}
-          onchange="updateCell(${idx},'highlight',this.checked)" />
-      </td>
-    `;
-
-    tbody.appendChild(tr);
-  });
-
-  selectSheetRow(selectedSheetRow);
-
-  document.getElementById('sheetFoot').innerHTML = `
-    <tr class="total-row">
-      <td colspan="4">সর্বমোট</td>
-      <td class="num">${sumRent.toLocaleString('bn-BD')}</td>
-      <td class="num">${sumGas.toLocaleString('bn-BD')}</td>
-      <td class="num">${sumGarbage.toLocaleString('bn-BD')}</td>
-      <td class="num">${sumElectric.toLocaleString('bn-BD')}</td>
-      ${customCols.map(() => '<td></td>').join('')}
-      <td class="num">${sumCurr.toLocaleString('bn-BD')}</td>
-      <td class="num">${sumPrev.toLocaleString('bn-BD')}</td>
-      <td class="num">${sumGrand.toLocaleString('bn-BD')}</td>
-      <td class="num">${sumPaid.toLocaleString('bn-BD')}</td>
-      <td class="num">${sumDue.toLocaleString('bn-BD')}</td>
-      <td colspan="2"></td>
-    </tr>
-  `;
-}
-
-function selectSheetRow(index) {
-  selectedSheetRow = index;
-
-  document.querySelectorAll('#sheetBody tr').forEach(row => {
-    row.querySelectorAll('td').forEach(td => {
-      td.style.backgroundColor = '';
-    });
-  });
-
-  const selected = document.querySelector(
-    `#sheetBody tr[data-row-index="${index}"]`
-  );
-
-  if (selected) {
-    selected.querySelectorAll('td').forEach(td => {
-      td.style.backgroundColor = '#bfdbfe';
-    });
-  }
-}
-
-function updateCell(idx, field, val) {
-  const rows = ensureSheet(state.month, state.activeHouseId);
-  if (!rows[idx]) return;
-
-  rows[idx][field] = val;
-
-  saveState();
-  renderDashboard();
-}
-
-
-    
+    function updateCell(idx, field, val) {
+      const rows = ensureSheet(state.month, state.activeHouseId);
+      if (!rows[idx]) return;
+      rows[idx][field] = val;
+      saveState();
+      renderDashboard();
+      renderSheet();
+    }
 
     function updateCustomCell(idx, col, val) {
       const rows = ensureSheet(state.month, state.activeHouseId);
+      if (!rows[idx]) return;
       rows[idx].custom = rows[idx].custom || {};
       rows[idx].custom[col] = val;
       saveState();
@@ -1376,13 +960,14 @@ function updateCell(idx, field, val) {
 
     function downloadCurrentCSV() {
       const house = state.houses.find(h => h.id === state.activeHouseId) || state.houses[0];
+      if (!house) return showToast('কোনো বাড়ি নেই');
       const rows = ensureSheet(state.month, house.id);
       const customCols = house.customCols || [];
       const headers = ['ক্রমিক নং','রুম নং','ভাড়াটিয়া নাম','মোবাইল নং','বাসা ভাড়া','গ্যাস বিল','ময়লা বিল','বিদ্যুৎ বিল', ...customCols, 'চলতি মোট','পূর্বের বাকি','সর্ব মোট','পরিশোধ','বাকি','বাকি পরিশোধ'];
       const lines = [headers.join(',')];
       rows.forEach((r, i) => {
         const c = computeRow(r);
-        const vals = [i+1, r.room, r.tenantName, r.phone, c.rent, c.gas, c.garbage, c.electric, ...customCols.map(col => (r.custom && r.custom[col]) || ''), c.currentTotal, c.prevDue, c.grandTotal, c.paid, c.due, r.duePaidNote || ''];
+        const vals = [i+1, r.room, r.tenantName, r.phone, c.rent, c.gas, c.garbage, c.electric, ...customCols.map(col => (r.custom && r.custom[col]) || ''), c.currentTotal, c.prevDue, c.grandTotal, c.paid, c.due, c.duePaid];
         lines.push(vals.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
       });
       const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -1402,66 +987,34 @@ function updateCell(idx, field, val) {
       showToast('ব্যাকআপ JSON নামানো হয়েছে');
     }
 
-    
-function importJSON(e) {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-
-  if (!confirm('এই ব্যাকআপ রিস্টোর করলে বর্তমান অ্যাপের তথ্য পরিবর্তিত হবে। আপনি কি নিশ্চিত?')) {
-    e.target.value = '';
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = () => {
-    try {
-      // JSON ফাইল পড়া
-      const jsonText = String(reader.result)
-        .replace(/^\uFEFF/, '')
-        .trim();
-
-      const parsed = JSON.parse(jsonText);
-
-      // ব্যাকআপের কাঠামো যাচাই
-      if (
-        !parsed ||
-        typeof parsed !== 'object' ||
-        !Array.isArray(parsed.houses) ||
-        !parsed.sheets ||
-        typeof parsed.sheets !== 'object'
-      ) {
-        throw new Error('ভুল ব্যাকআপ কাঠামো');
+    function importJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!confirm('এই ব্যাকআপ রিস্টোর করলে বর্তমান অ্যাপের তথ্য পরিবর্তিত হবে। আপনি কি নিশ্চিত?')) {
+        e.target.value = '';
+        return;
       }
-
-      // পুরোনো তথ্যের নিরাপদ প্রতিস্থাপন
-      const oldState = state;
-      state = parsed;
-
-      if (!saveState()) {
-        state = oldState;
-        throw new Error('তথ্য সেভ করা যায়নি');
-      }
-
-      renderAll();
-      showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে');
-
-    } catch (err) {
-  console.error('Restore Error:', err);
-  alert('রিস্টোর সমস্যা: ' + err.message);
-}
-
-    e.target.value = '';
-  };
-
-  reader.onerror = () => {
-    alert('ফাইলটি পড়া যায়নি। আবার চেষ্টা করুন।');
-    e.target.value = '';
-  };
-
-  reader.readAsText(file);
-}
-
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const jsonText = String(reader.result).replace(/^\uFEFF/, '').trim();
+          const parsed = JSON.parse(jsonText);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.houses) || !parsed.sheets) {
+            throw new Error('ভুল ব্যাকআপ কাঠামো');
+          }
+          const oldState = state;
+          state = parsed;
+          if (!saveState()) { state = oldState; throw new Error('তথ্য সেভ করা যায়নি'); }
+          renderAll();
+          showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে');
+        } catch (err) {
+          console.error('Restore Error:', err);
+          alert('রিস্টোর সমস্যা: ' + err.message);
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
 
     function renderAll() {
       populateHouseSelects();
@@ -1469,166 +1022,101 @@ function importJSON(e) {
       renderTenants();
       renderSheet();
     }
-    // কিবোর্ডের ওপরে নিচে যাওয়ার বাটন
-let sheetKeyboardInput = null;
 
-function updateSheetNextButton() {
-  const btn = document.getElementById('sheetNextBtn');
-  if (!btn) return;
-
-  const vv = window.visualViewport;
-
-  if (!sheetKeyboardInput || !vv) {
-    btn.style.display = 'none';
-    return;
-  }
-
-  const keyboardHeight = window.innerHeight - vv.height;
-
-  if (keyboardHeight > 100) {
-    btn.style.bottom = (keyboardHeight + 8) + 'px';
-    btn.style.display = 'block';
-  } else {
-    btn.style.display = 'none';
-  }
-}
-
-// কোন ঘরে কাজ হচ্ছে তা শনাক্ত করা
-document.addEventListener('focusin', function(e) {
-  if (
-    e.target.matches('#sheetBody input') &&
-    e.target.type !== 'checkbox'
-  ) {
-    sheetKeyboardInput = e.target;
-
-    setTimeout(updateSheetNextButton, 250);
-  }
-});
-
-// কিবোর্ড বন্ধ হলে বাটন লুকানো
-document.addEventListener('focusout', function() {
-  setTimeout(function() {
-    if (!document.activeElement.closest?.('#sheetBody')) {
-      sheetKeyboardInput = null;
-      updateSheetNextButton();
-      renderSheet();
-    }
-  }, 150);
-});
-
-// কিবোর্ডের অবস্থান পরিবর্তন হলে
-if (window.visualViewport) {
-  window.visualViewport.addEventListener(
-    'resize',
-    updateSheetNextButton
-  );
-
-  window.visualViewport.addEventListener(
-    'scroll',
-    updateSheetNextButton
-  );
-}
-
-// একই কলামের পরের রোতে যাওয়া
-function moveToNextSheetRow() {
-  const current = sheetKeyboardInput;
-
-  if (!current || !current.isConnected) return;
-
-  const currentRow = current.closest('tr');
-  if (!currentRow) return;
-
-  const columnIndex = current.closest('td').cellIndex;
-
-  let nextRow = currentRow.nextElementSibling;
-  let nextInput = null;
-
-  while (nextRow) {
-    const cell = nextRow.cells[columnIndex];
-
-    if (cell) {
-      nextInput = cell.querySelector('input:not([type="checkbox"]), select, textarea');
-
-      if (nextInput) break;
+    function updateSheetNextButton() {
+      const btn = document.getElementById('sheetNextBtn');
+      if (!btn) return;
+      const vv = window.visualViewport;
+      if (!sheetKeyboardInput || !vv) { btn.style.display = 'none'; return; }
+      const keyboardHeight = window.innerHeight - vv.height;
+      if (keyboardHeight > 100) {
+        btn.style.bottom = (keyboardHeight + 8) + 'px';
+        btn.style.display = 'block';
+      } else {
+        btn.style.display = 'none';
+      }
     }
 
-    nextRow = nextRow.nextElementSibling;
-  }
+    document.addEventListener('focusin', e => {
+      if (e.target.matches('#sheetBody input') && e.target.type !== 'checkbox') {
+        sheetKeyboardInput = e.target;
+        setTimeout(updateSheetNextButton, 250);
+      }
+    });
 
-  if (!nextInput) {
-    showToast('শেষ রোতে পৌঁছে গেছেন');
-    return;
-  }
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {
+        if (!document.activeElement?.closest?.('#sheetBody')) {
+          sheetKeyboardInput = null;
+          updateSheetNextButton();
+        }
+      }, 150);
+    });
 
-  selectedSheetRow = Number(nextRow.dataset.rowIndex);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', updateSheetNextButton);
+      window.visualViewport.addEventListener('scroll', updateSheetNextButton);
+    }
 
-  nextInput.focus();
+    function moveToNextSheetRow() {
+      const current = sheetKeyboardInput;
+      if (!current || !current.isConnected) return;
+      const currentRow = current.closest('tr');
+      if (!currentRow) return;
+      const columnIndex = current.closest('td').cellIndex;
+      let nextRow = currentRow.nextElementSibling;
+      let nextInput = null;
 
-  sheetKeyboardInput = nextInput;
+      while (nextRow) {
+        const cell = nextRow.cells[columnIndex];
+        if (cell) {
+          nextInput = cell.querySelector('input:not([type="checkbox"]), select, textarea');
+          if (nextInput) break;
+        }
+        nextRow = nextRow.nextElementSibling;
+      }
 
-  selectSheetRow(selectedSheetRow);
+      if (!nextInput) return showToast('শেষ রোতে পৌঁছে গেছেন');
+      selectedSheetRow = Number(nextRow.dataset.rowIndex);
+      nextInput.focus();
+      sheetKeyboardInput = nextInput;
+      selectSheetRow(selectedSheetRow);
+      nextInput.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+      setTimeout(updateSheetNextButton, 200);
+    }
 
-  nextInput.scrollIntoView({
-    behavior: 'smooth',
-    block: 'center',
-    inline: 'nearest'
-  });
-
-  setTimeout(updateSheetNextButton, 200);
-}
-let deferredPrompt = null;
-
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('installBtn').style.display = 'inline-flex';
-});
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBtn').style.display = 'inline-flex';
+    });
 
     async function installPWA() {
-  if (!deferredPrompt) {
-    alert('এখন ইনস্টল করা যাচ্ছে না। Chrome মেনু থেকে Install app চেষ্টা করুন।');
-    return;
-  }
-
-  deferredPrompt.prompt();
-  const result = await deferredPrompt.userChoice;
-
-  deferredPrompt = null;
-  document.getElementById('installBtn').style.display = 'none';
-}
+      if (!deferredPrompt) {
+        alert('এখন ইনস্টল করা যাচ্ছে না। Chrome মেনু থেকে Install app চেষ্টা করুন।');
+        return;
+      }
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').style.display = 'none';
+    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
+
     Object.assign(window, {
-  openHouseSheet,
-  renameHouse,
-  deleteHouse,
-  installPWA,
-  exportAllJSON,
-  importJSON,
-  switchTab,
-  changeMonth,
-  addHousePrompt,
-  addCustomColumn,
-  handlePhoto,
-  saveTenant,
-  resetTenantForm,
-  editTenant,
-  deleteTenant,
-  renderTenants,
-  renderSheet,
-  updateCell,
-  updateCustomCell,
-  downloadCurrentCSV,
-  clearAllMoneyColumns,
-  renderAll
-});
-renderAll();
-</script>
+      openHouseSheet, renameHouse, deleteHouse, installPWA, exportAllJSON, importJSON,
+      switchTab, changeMonth, changeYear, addHousePrompt, addCustomColumn, manualSave,
+      handlePhoto, saveTenant, resetTenantForm, editTenant, deleteTenant, renderTenants,
+      renderSheet, selectSheetRow, updateCell, updateCustomCell, downloadCurrentCSV,
+      moveToNextSheetRow, renderAll
+    });
+
+    renderAll();
+  </script>
 </body>
 </html>
-
-  
