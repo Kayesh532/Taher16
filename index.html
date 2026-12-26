@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="bn">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -175,6 +176,9 @@
     <div class="topbar-title">🏠 বাসা ভাড়া হিসাব</div>
     <div class="topbar-actions">
       <button id="installBtn" class="btn btn-install" style="display:inline-flex;" onclick="installPWA()">📲 ইনস্টল করুন</button>
+      <button class="btn btn-light" onclick="connectGoogleDrive()">
+  ☁️ Drive সংযোগ
+</button>
       <button class="btn btn-light" onclick="exportAllJSON()">ব্যাকআপ</button>
       <label class="btn btn-light" style="margin:0;">
         রিস্টোর <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
@@ -366,6 +370,215 @@
 </button>
   <script>
     const STORAGE_KEY = 'basa_vara_pwa_v1';
+    // Google Drive সংযোগ
+const GOOGLE_CLIENT_ID =
+'565563130607-q8pmr1rr8lb816rnubj2u7qs7kri2kjn.apps.googleusercontent.com';
+
+const DRIVE_FILE_NAME = 'basa_vara_data.json';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+let driveAccessToken = '';
+let driveTokenClient = null;
+let driveFileId = localStorage.getItem('basa_vara_drive_file_id') || '';
+let driveSaveTimer = null;
+let driveSyncBusy = false;
+
+function connectGoogleDrive() {
+  if (!window.google || !google.accounts || !google.accounts.oauth2) {
+    showToast('Google সংযোগ প্রস্তুত হয়নি। একটু পরে আবার চেষ্টা করুন।');
+    return;
+  }
+
+  driveTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: DRIVE_SCOPE,
+
+    callback: async function(response) {
+      if (response.error || !response.access_token) {
+        showToast('Google Drive অনুমতি পাওয়া যায়নি।');
+        return;
+      }
+
+      driveAccessToken = response.access_token;
+
+      try {
+        await loadOrCreateDriveFile();
+      } catch (error) {
+        console.error(error);
+        showToast('Drive সংযোগে সমস্যা: ' + error.message);
+      }
+    }
+  });
+
+  const alreadyConnected =
+    localStorage.getItem('basa_vara_drive_consent') === 'yes';
+
+  driveTokenClient.requestAccessToken({
+    prompt: alreadyConnected ? '' : 'consent'
+  });
+}
+
+async function driveRequest(url, options = {}) {
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      Authorization: 'Bearer ' + driveAccessToken,
+      ...(options.headers || {})
+    }
+  });
+
+  if (!response.ok) {
+    const message = await response.text();
+    throw new Error(message || 'Google Drive অনুরোধ ব্যর্থ হয়েছে');
+  }
+
+  return response;
+}
+
+async function loadOrCreateDriveFile() {
+  const query = encodeURIComponent(
+    "name='" + DRIVE_FILE_NAME + "' and trashed=false"
+  );
+
+  const searchResponse = await driveRequest(
+    'https://www.googleapis.com/drive/v3/files?q=' +
+    query +
+    '&spaces=drive&fields=files(id,name,modifiedTime)&pageSize=100'
+  );
+
+  const searchData = await searchResponse.json();
+  const files = searchData.files || [];
+
+  if (files.length > 0) {
+    const selectedFile = files.sort(
+      (a, b) => new Date(b.modifiedTime) - new Date(a.modifiedTime)
+    )[0];
+
+    driveFileId = selectedFile.id;
+
+    localStorage.setItem(
+      'basa_vara_drive_file_id',
+      driveFileId
+    );
+
+    const dataResponse = await driveRequest(
+      'https://www.googleapis.com/drive/v3/files/' +
+      encodeURIComponent(driveFileId) +
+      '?alt=media'
+    );
+
+    const cloudState = await dataResponse.json();
+
+    if (!cloudState.houses || !cloudState.sheets) {
+      throw new Error('Drive-এর ফাইলের তথ্য সঠিক নয়।');
+    }
+
+    state = cloudState;
+
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(state)
+    );
+
+    renderAll();
+
+    localStorage.setItem('basa_vara_drive_consent', 'yes');
+
+    showToast('Drive থেকে সব তথ্য লোড হয়েছে');
+    return;
+  }
+
+  // Drive-এ ফাইল না থাকলে বর্তমান তথ্য দিয়ে নতুন ফাইল তৈরি
+  const createResponse = await driveRequest(
+    'https://www.googleapis.com/drive/v3/files?fields=id',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        name: DRIVE_FILE_NAME,
+        mimeType: 'application/json'
+      })
+    }
+  );
+
+  const createdFile = await createResponse.json();
+
+  driveFileId = createdFile.id;
+
+  localStorage.setItem(
+    'basa_vara_drive_file_id',
+    driveFileId
+  );
+
+  await uploadDriveData(true);
+
+  localStorage.setItem('basa_vara_drive_consent', 'yes');
+
+  showToast('প্রথমবারের তথ্য Google Drive-এ জমা হয়েছে');
+}
+
+function scheduleDriveSave() {
+  if (!driveAccessToken || !driveFileId) return;
+
+  clearTimeout(driveSaveTimer);
+
+  driveSaveTimer = setTimeout(function() {
+    uploadDriveData(false);
+  }, 1800);
+}
+
+async function uploadDriveData(showMessage = false) {
+  if (!driveAccessToken || !driveFileId) {
+    if (showMessage) {
+      showToast('আগে Google Drive সংযোগ করুন');
+    }
+    return;
+  }
+
+  if (driveSyncBusy) {
+    clearTimeout(driveSaveTimer);
+    driveSaveTimer = setTimeout(
+      () => uploadDriveData(showMessage),
+      1500
+    );
+    return;
+  }
+
+  driveSyncBusy = true;
+
+  try {
+    await driveRequest(
+      'https://www.googleapis.com/upload/drive/v3/files/' +
+      encodeURIComponent(driveFileId) +
+      '?uploadType=media',
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(state)
+      }
+    );
+
+    if (showMessage) {
+      showToast('Google Drive-এ সব তথ্য সেভ হয়েছে');
+    }
+
+  } catch (error) {
+    console.error('Drive save error:', error);
+
+    if (showMessage) {
+      showToast('Drive-এ সেভ হয়নি। আবার সংযোগ করুন।');
+    } else {
+      showToast('Drive সেভে সমস্যা হয়েছে। সংযোগ পরীক্ষা করুন।');
+    }
+
+  } finally {
+    driveSyncBusy = false;
+  }
+}
     const ROW_COUNT = 140;
     const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 
@@ -1014,6 +1227,7 @@ let hasUnsavedChanges = false;
 
 function saveState() {
   try {
+    // ফোনে অস্থায়ী কপি রাখা
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
     hasUnsavedChanges = false;
@@ -1024,27 +1238,30 @@ function saveState() {
     if (bar) bar.style.display = 'flex';
     if (status) status.textContent = 'পরিবর্তন সেভ হয়েছে';
 
+    // Drive সংযুক্ত থাকলে স্বয়ংক্রিয়ভাবে আপলোড
+    scheduleDriveSave();
+
   } catch (e) {
     console.error('সেভ করার সমস্যা:', e);
     showToast('❌ তথ্য সেভ হয়নি!');
   }
 }
 
-function manualSave() {
+async function manualSave() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
     hasUnsavedChanges = false;
 
-    const bar = document.getElementById('saveBar');
-    const status = document.getElementById('saveStatus');
+    if (!driveAccessToken || !driveFileId) {
+      showToast('আগে ☁️ Drive সংযোগ বাটনে চাপ দিন');
+      return;
+    }
 
-    if (bar) bar.style.display = 'none';
-    if (status) status.textContent = 'সেভ হয়েছে';
-
-    showToast('✅ সব তথ্য সফলভাবে সেভ হয়েছে');
+    await uploadDriveData(true);
 
   } catch (e) {
+    console.error(e);
     showToast('❌ সেভ হয়নি! আবার চেষ্টা করুন');
   }
 }
@@ -1342,7 +1559,6 @@ function renderSheet() {
       <td colspan="2"></td>
     </tr>
   `;
-  blankZeroMoneyCells(); 
 }
 
 function selectSheetRow(index) {
