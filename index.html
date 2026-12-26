@@ -1167,7 +1167,7 @@ function renderSheet() {
   rows.forEach((r, idx) => {
     const c = computeRow(r);
 
-    sumRent += c.rent;
+    sumRent += (r.highlight ? 0 : c.rent);
     sumGas += c.gas;
     sumGarbage += c.garbage;
     sumElectric += c.electric;
