@@ -672,7 +672,7 @@ year: new Date().getFullYear(),
       return state;
     }
     
- let state = defaultState();
+function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
 
@@ -709,7 +709,6 @@ year: new Date().getFullYear(),
         foundMonth || MONTHS[new Date().getMonth()];
     }
 
-    // পুরোনো মাসের তথ্য নতুন মাস-বছরের নামে স্থানান্তর
     MONTHS.forEach(m => {
       const oldKey = m;
       const newKey = getMonthKey(m, parsed.year);
@@ -738,6 +737,8 @@ year: new Date().getFullYear(),
     return defaultState();
   }
 }
+
+let state = loadState();
 
 
   function clearAllMoneyColumns() {
