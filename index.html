@@ -541,10 +541,12 @@ function loadState() {
 
 
 function ensureSheet(month, houseId) {
+
   if (!state.sheets[month]) {
     state.sheets[month] = {};
   }
 
+  // নতুন শিট তৈরি
   if (
     !Array.isArray(state.sheets[month][houseId]) ||
     state.sheets[month][houseId].length !== ROW_COUNT
@@ -552,22 +554,27 @@ function ensureSheet(month, houseId) {
     state.sheets[month][houseId] = createEmptyRows();
   }
 
-  if (!state.carryForwardDone) {
-    state.carryForwardDone = {};
+  // নতুন সংস্করণের কপি-রেকর্ড
+  if (!state.carryForwardDoneV2) {
+    state.carryForwardDoneV2 = {};
   }
 
   const doneKey = month + '_' + houseId;
 
-  if (!state.carryForwardDone[doneKey]) {
+  if (!state.carryForwardDoneV2[doneKey]) {
+
+    // আগের মাস ও বছর বের করা
     const parts = String(month).split('-');
+    const year = Number(parts[parts.length - 1]);
     const monthName = parts.slice(0, -1).join('-');
-    const year = Number(parts[parts.length - 1]) || Number(state.year);
 
     let monthIndex = MONTHS.indexOf(monthName);
     let previousRows = null;
 
-    if (monthIndex >= 0) {
+    if (monthIndex >= 0 && year > 0) {
+
       monthIndex--;
+
       let previousYear = year;
 
       if (monthIndex < 0) {
@@ -580,45 +587,104 @@ function ensureSheet(month, houseId) {
         previousYear
       );
 
-      previousRows = state.sheets[previousMonthKey]?.[houseId];
+      previousRows =
+        state.sheets[previousMonthKey]?.[houseId];
     }
 
+    // আগের মাসের তথ্য নতুন মাসে নেওয়া
     if (Array.isArray(previousRows)) {
+
       const currentRows = state.sheets[month][houseId];
 
-      currentRows.forEach(row => {
-        const oldRow = previousRows.find(
-          old => String(old.room) === String(row.room)
-        );
+      // রুম নম্বর অনুযায়ী আগের মাসের রো খুঁজে নেওয়া
+      const previousRoomMap = new Map();
+
+      previousRows.forEach(oldRow => {
+        const room = String(oldRow.room || '').trim();
+
+        if (room) {
+          previousRoomMap.set(room, oldRow);
+        }
+      });
+
+      currentRows.forEach((row, idx) => {
+
+        const room = String(row.room || '').trim();
+
+        let oldRow = room
+          ? previousRoomMap.get(room)
+          : previousRows[idx];
 
         if (!oldRow) return;
 
-        row.tenantName = oldRow.tenantName || '';
-        row.phone = oldRow.phone || '';
+        // রুম নম্বর
+        if (!String(row.room || '').trim()) {
+          row.room = oldRow.room || '';
+        }
 
-        row.rent = Number(oldRow.rent) || '';
-row.gas = Number(oldRow.gas) || '';
-row.garbage = Number(oldRow.garbage) || '';
+        // ভাড়াটিয়ার স্থায়ী তথ্য
+        if (!String(row.tenantName || '').trim()) {
+          row.tenantName = oldRow.tenantName || '';
+        }
 
-        // নতুন মাসে বিদ্যুৎ বিল শূন্য
+        if (!String(row.phone || '').trim()) {
+          row.phone = oldRow.phone || '';
+        }
+
+        // মূল ভাড়া ও বিল
+        if (!Number(row.rent)) {
+          row.rent = Number(oldRow.rent) || 0;
+        }
+
+        if (!Number(row.gas)) {
+          row.gas = Number(oldRow.gas) || 0;
+        }
+
+        if (!Number(row.garbage)) {
+          row.garbage = Number(oldRow.garbage) || 0;
+        }
+
+        // নতুন মাসে বিদ্যুৎ বিল ফাঁকা
         row.electric = 0;
 
-        // নতুন মাসে জমা টাকা শূন্য
-        row.paid = 0;
+        // আগের মাসের হিসাবের তথ্য
+        if (!Number(row.prevDue)) {
+          row.prevDue = Number(oldRow.prevDue) || 0;
+        }
 
-        // আগের মাসের বকেয়া যোগ
-        row.prevDue = Math.max(
-          0,
-          Number(computeRow(oldRow).due) || 0
-        );
+        if (!Number(row.paid)) {
+          row.paid = Number(oldRow.paid) || 0;
+        }
 
-        // অন্যান্য নোট ও হাইলাইট নতুন মাসে থাকবে না
-        row.note = '';
-        row.highlight = false;
+        if (!Number(row.duePaid)) {
+          row.duePaid = Number(oldRow.duePaid) || 0;
+        }
+
+        // সার্ভিস চার্জ ও অন্যান্য কাস্টম কলাম
+        row.custom = row.custom || {};
+
+        if (oldRow.custom) {
+          Object.keys(oldRow.custom).forEach(col => {
+
+            const currentValue = row.custom[col];
+
+            if (
+              currentValue === undefined ||
+              currentValue === null ||
+              currentValue === ''
+            ) {
+              row.custom[col] = oldRow.custom[col];
+            }
+
+          });
+        }
+
       });
     }
 
-    state.carryForwardDone[doneKey] = true;
+    // এই মাসের কপি সম্পন্ন
+    state.carryForwardDoneV2[doneKey] = true;
+
     saveState();
   }
 
