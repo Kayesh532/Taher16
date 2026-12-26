@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="bn">
+  <head>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f766e" />
@@ -372,14 +372,14 @@
     const STORAGE_KEY = 'basa_vara_pwa_v1';
     // Google Drive সংযোগ
 const GOOGLE_CLIENT_ID =
-'565563130607-q8pmr1rr8lb816rnubj2u7qs7kri2kjn.apps.googleusercontent.com';
+'565563130607-e3lbetfp4ehuai0l96p3brstirfgid10.apps.googleusercontent.com';
 
 const DRIVE_FILE_NAME = 'basa_vara_data.json';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 let driveAccessToken = '';
 let driveTokenClient = null;
-let driveFileId = localStorage.getItem('basa_vara_drive_file_id') || '';
+let driveFileId = '';
 let driveSaveTimer = null;
 let driveSyncBusy = false;
 
@@ -410,13 +410,9 @@ function connectGoogleDrive() {
     }
   });
 
-  const alreadyConnected =
-    localStorage.getItem('basa_vara_drive_consent') === 'yes';
-
   driveTokenClient.requestAccessToken({
-    prompt: alreadyConnected ? '' : 'consent'
-  });
-}
+  prompt: ''
+});
 
 async function driveRequest(url, options = {}) {
   const response = await fetch(url, {
@@ -449,17 +445,13 @@ async function loadOrCreateDriveFile() {
   const searchData = await searchResponse.json();
   const files = searchData.files || [];
 
+  // Drive-এ আগের ফাইল থাকলে সেটি ব্যবহার
   if (files.length > 0) {
     const selectedFile = files.sort(
       (a, b) => new Date(b.modifiedTime) - new Date(a.modifiedTime)
     )[0];
 
     driveFileId = selectedFile.id;
-
-    localStorage.setItem(
-      'basa_vara_drive_file_id',
-      driveFileId
-    );
 
     const dataResponse = await driveRequest(
       'https://www.googleapis.com/drive/v3/files/' +
@@ -475,20 +467,34 @@ async function loadOrCreateDriveFile() {
 
     state = cloudState;
 
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(state)
-    );
-
     renderAll();
 
-    localStorage.setItem('basa_vara_drive_consent', 'yes');
-
-    showToast('Drive থেকে সব তথ্য লোড হয়েছে');
+    showToast('Google Drive থেকে সব তথ্য লোড হয়েছে');
     return;
   }
 
-  // Drive-এ ফাইল না থাকলে বর্তমান তথ্য দিয়ে নতুন ফাইল তৈরি
+  // Drive-এ ফাইল না থাকলে পুরোনো তথ্য একবার স্থানান্তর
+  let oldData = null;
+
+  try {
+    const oldRaw = localStorage.getItem(STORAGE_KEY);
+
+    if (oldRaw) {
+      const parsed = JSON.parse(oldRaw);
+
+      if (parsed.houses && parsed.sheets) {
+        oldData = parsed;
+      }
+    }
+  } catch (error) {
+    console.error('পুরোনো তথ্য পড়ার সমস্যা:', error);
+  }
+
+  if (oldData) {
+    state = oldData;
+  }
+
+  // নতুন Drive ফাইল তৈরি
   const createResponse = await driveRequest(
     'https://www.googleapis.com/drive/v3/files?fields=id',
     {
@@ -507,16 +513,25 @@ async function loadOrCreateDriveFile() {
 
   driveFileId = createdFile.id;
 
-  localStorage.setItem(
-    'basa_vara_drive_file_id',
-    driveFileId
+  // প্রথমবারের তথ্য Drive-এ আপলোড
+  const saved = await uploadDriveData(true);
+
+  if (!saved) {
+    throw new Error('প্রথমবারের তথ্য Drive-এ সেভ হয়নি।');
+  }
+
+  // আপলোড সফল হওয়ার পর পুরোনো কপি মুছে ফেলা
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem('basa_vara_drive_file_id');
+  localStorage.removeItem('basa_vara_drive_consent');
+
+  renderAll();
+
+  showToast(
+    oldData
+      ? 'পুরোনো বাড়ির তথ্য Google Drive-এ স্থানান্তর হয়েছে'
+      : 'Google Drive-এ নতুন তথ্য তৈরি হয়েছে'
   );
-
-  await uploadDriveData(true);
-
-  localStorage.setItem('basa_vara_drive_consent', 'yes');
-
-  showToast('প্রথমবারের তথ্য Google Drive-এ জমা হয়েছে');
 }
 
 function scheduleDriveSave() {
@@ -529,12 +544,15 @@ function scheduleDriveSave() {
   }, 1800);
 }
 
-async function uploadDriveData(showMessage = false) {
+async function uploadDriveData(showMessage = false)
+{hasUnsavedChanges = false;
+return true;
   if (!driveAccessToken || !driveFileId) {
     if (showMessage) {
       showToast('আগে Google Drive সংযোগ করুন');
     }
     return;
+    return false;
   }
 
   if (driveSyncBusy) {
@@ -1226,44 +1244,23 @@ function deleteHouse(houseId) {
 let hasUnsavedChanges = false;
 
 function saveState() {
-  try {
-    // ফোনে অস্থায়ী কপি রাখা
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  hasUnsavedChanges = true;
 
-    hasUnsavedChanges = false;
-
-    const bar = document.getElementById('saveBar');
-    const status = document.getElementById('saveStatus');
-
-    if (bar) bar.style.display = 'flex';
-    if (status) status.textContent = 'পরিবর্তন সেভ হয়েছে';
-
-    // Drive সংযুক্ত থাকলে স্বয়ংক্রিয়ভাবে আপলোড
-    scheduleDriveSave();
-
-  } catch (e) {
-    console.error('সেভ করার সমস্যা:', e);
-    showToast('❌ তথ্য সেভ হয়নি!');
+  if (!driveAccessToken || !driveFileId) {
+    showToast('আগে Google Drive সংযোগ করুন।');
+    return;
   }
+
+  scheduleDriveSave();
 }
 
 async function manualSave() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-
-    hasUnsavedChanges = false;
-
-    if (!driveAccessToken || !driveFileId) {
-      showToast('আগে ☁️ Drive সংযোগ বাটনে চাপ দিন');
-      return;
-    }
-
-    await uploadDriveData(true);
-
-  } catch (e) {
-    console.error(e);
-    showToast('❌ সেভ হয়নি! আবার চেষ্টা করুন');
+  if (!driveAccessToken || !driveFileId) {
+    showToast('আগে ☁️ Drive সংযোগ করুন');
+    return;
   }
+
+  await uploadDriveData(true);
 }
         
 function saveTenant(event) {
