@@ -1758,11 +1758,18 @@ window.addEventListener('load', function() {
   }, 300);
 });
 
-  </script>
-  window.addEventListener('load', function() {
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    renderAll();
+  }, 300);
+
   setTimeout(function() {
     connectGoogleDrive();
   }, 1500);
 });
+
+</script>
 </body>
 </html>
+
+  
