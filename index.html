@@ -665,6 +665,7 @@ row.garbage = Number(oldRow.garbage) || '';
     }
    
     
+ 
  function computeRow(r) {
   const rent = Number(r.rent) || 0;
   const gas = Number(r.gas) || 0;
@@ -674,13 +675,15 @@ row.garbage = Number(oldRow.garbage) || '';
   const paid = Number(r.paid) || 0;
   const duePaid = Number(r.duePaid) || 0;
 
-  const currentTotal = rent + gas + garbage + electric;
+  const isEmptyRoom = String(r.tenantName || '').trim() === 'খালি'
+    || !String(r.tenantName || '').trim();
+
+  const isExcluded = r.highlight || isEmptyRoom;
+
+  const currentTotal = (isExcluded ? 0 : rent)
+    + gas + garbage + electric;
 
   const previousDueRemaining = Math.max(0, prevDue - duePaid);
-
-  const isEmptyRoom = String(r.tenantName || '').trim() === 'খালি'
-  || !String(r.tenantName || '').trim();
-  const isExcluded = r.highlight || isEmptyRoom;
 
   const currentDue = isExcluded
     ? 0
