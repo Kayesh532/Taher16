@@ -761,23 +761,56 @@ function changeMonth(month) {
     }
 
     function defaultState() {
-      const h1Rows = createEmptyRows();
-      h1Rows[0] = { sl:1, room:'101', tenantName:'সোহান', phone:'01700000001', rent:5500, gas:200, garbage:100, electric:300, prevDue:0, paid:6100, duePaidNote:'', highlight:false, custom:{} };
-      h1Rows[1] = { sl:2, room:'102', tenantName:'শামিম', phone:'01700000002', rent:6000, gas:200, garbage:100, electric:300, prevDue:0, paid:6600, duePaidNote:'', highlight:false, custom:{} };
-      h1Rows[7] = { sl:8, room:'108', tenantName:'বিকাশ অফিস', phone:'', rent:0, gas:0, garbage:0, electric:0, prevDue:0, paid:0, duePaidNote:'খালি/অফিস', highlight:true, custom:{} };
 
-      const state = {
-        month: getMonthKey(MONTHS[new Date().getMonth()] || 'জানুয়ারি', new Date().getFullYear()),
-selectedMonth: MONTHS[new Date().getMonth()] || 'জানুয়ারি',
-year: new Date().getFullYear(),
-      MONTHS.forEach(m => {
-  state.sheets[getMonthKey(m, state.year)] = {
-    h1: JSON.parse(JSON.stringify(h1Rows)),
-    h2: createEmptyRows()
+  const h1Rows = createEmptyRows();
+
+  h1Rows[0] = {
+    sl: 1, room: '101', tenantName: 'সোহান',
+    phone: '01700000001',
+    rent: 5500, gas: 200, garbage: 100,
+    electric: 300, prevDue: 0, paid: 6100,
+    duePaidNote: '', highlight: false, custom: {}
   };
-});
-      return state;
-    }
+
+  h1Rows[1] = {
+    sl: 2, room: '102', tenantName: 'শামিম',
+    phone: '01700000002',
+    rent: 6000, gas: 200, garbage: 100,
+    electric: 300, prevDue: 0, paid: 6600,
+    duePaidNote: '', highlight: false, custom: {}
+  };
+
+  h1Rows[7] = {
+    sl: 8, room: '108', tenantName: 'বিকাশ অফিস',
+    phone: '',
+    rent: 0, gas: 0, garbage: 0,
+    electric: 0, prevDue: 0, paid: 0,
+    duePaidNote: 'খালি/অফিস',
+    highlight: true, custom: {}
+  };
+
+  const year = new Date().getFullYear();
+  const month = MONTHS[new Date().getMonth()] || 'জানুয়ারি';
+
+  const newState = {
+    month: getMonthKey(month, year),
+    selectedMonth: month,
+    year: year,
+    houses: [],
+    tenants: [],
+    sheets: {},
+    activeHouseId: null
+  };
+
+  MONTHS.forEach(m => {
+    newState.sheets[getMonthKey(m, year)] = {
+      h1: JSON.parse(JSON.stringify(h1Rows)),
+      h2: createEmptyRows()
+    };
+  });
+
+  return newState;
+}
     
 function loadState() {
   try {
