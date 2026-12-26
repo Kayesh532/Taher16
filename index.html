@@ -383,6 +383,20 @@ let driveFileId = '';
 let driveSaveTimer = null;
 let driveSyncBusy = false;
 
+
+// Google Drive সংযোগ
+const GOOGLE_CLIENT_ID =
+  '565563130607-e3lbetfp4ehuai0l96p3brstirfgid10.apps.googleusercontent.com';
+
+const DRIVE_FILE_NAME = 'basa_vara_data.json';
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+let driveAccessToken = '';
+let driveTokenClient = null;
+let driveFileId = '';
+let driveSaveTimer = null;
+let driveSyncBusy = false;
+
 function connectGoogleDrive() {
   if (!window.google || !google.accounts || !google.accounts.oauth2) {
     showToast('Google সংযোগ প্রস্তুত হয়নি। একটু পরে আবার চেষ্টা করুন।');
@@ -410,9 +424,8 @@ function connectGoogleDrive() {
     }
   });
 
-  driveTokenClient.requestAccessToken({
-  prompt: ''
-});
+  driveTokenClient.requestAccessToken({ prompt: '' });
+}
 
 async function driveRequest(url, options = {}) {
   const response = await fetch(url, {
@@ -445,7 +458,7 @@ async function loadOrCreateDriveFile() {
   const searchData = await searchResponse.json();
   const files = searchData.files || [];
 
-  // Drive-এ আগের ফাইল থাকলে সেটি ব্যবহার
+  // Drive-এ আগের ফাইল থাকলে সেটি লোড
   if (files.length > 0) {
     const selectedFile = files.sort(
       (a, b) => new Date(b.modifiedTime) - new Date(a.modifiedTime)
@@ -465,10 +478,14 @@ async function loadOrCreateDriveFile() {
       throw new Error('Drive-এর ফাইলের তথ্য সঠিক নয়।');
     }
 
+    if (!Array.isArray(cloudState.tenants)) {
+      cloudState.tenants = [];
+    }
+
     state = cloudState;
+    hasUnsavedChanges = false;
 
     renderAll();
-
     showToast('Google Drive থেকে সব তথ্য লোড হয়েছে');
     return;
   }
@@ -491,10 +508,13 @@ async function loadOrCreateDriveFile() {
   }
 
   if (oldData) {
+    if (!Array.isArray(oldData.tenants)) {
+      oldData.tenants = [];
+    }
     state = oldData;
   }
 
-  // নতুন Drive ফাইল তৈরি
+  // Drive-এ নতুন ফাইল তৈরি
   const createResponse = await driveRequest(
     'https://www.googleapis.com/drive/v3/files?fields=id',
     {
@@ -510,17 +530,20 @@ async function loadOrCreateDriveFile() {
   );
 
   const createdFile = await createResponse.json();
-
   driveFileId = createdFile.id;
+
+  if (!driveFileId) {
+    throw new Error('Drive ফাইল তৈরি করা যায়নি।');
+  }
 
   // প্রথমবারের তথ্য Drive-এ আপলোড
   const saved = await uploadDriveData(true);
 
   if (!saved) {
-    throw new Error('প্রথমবারের তথ্য Drive-এ সেভ হয়নি।');
+    throw new Error('প্রথমবারের তথ্য Drive-এ সেভ হয়নি। পুরোনো তথ্য রাখা হয়েছে।');
   }
 
-  // আপলোড সফল হওয়ার পর পুরোনো কপি মুছে ফেলা
+  // সফল আপলোডের পরই পুরোনো কপি মুছবে
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem('basa_vara_drive_file_id');
   localStorage.removeItem('basa_vara_drive_consent');
@@ -529,7 +552,7 @@ async function loadOrCreateDriveFile() {
 
   showToast(
     oldData
-      ? 'পুরোনো বাড়ির তথ্য Google Drive-এ স্থানান্তর হয়েছে'
+      ? 'পুরোনো তথ্য Google Drive-এ স্থানান্তর হয়েছে'
       : 'Google Drive-এ নতুন তথ্য তৈরি হয়েছে'
   );
 }
@@ -544,24 +567,22 @@ function scheduleDriveSave() {
   }, 1800);
 }
 
-async function uploadDriveData(showMessage = false)
-{hasUnsavedChanges = false;
-return true;
+async function uploadDriveData(showMessage = false) {
   if (!driveAccessToken || !driveFileId) {
     if (showMessage) {
       showToast('আগে Google Drive সংযোগ করুন');
     }
-    return;
     return false;
   }
 
   if (driveSyncBusy) {
     clearTimeout(driveSaveTimer);
-    driveSaveTimer = setTimeout(
-      () => uploadDriveData(showMessage),
-      1500
-    );
-    return;
+
+    driveSaveTimer = setTimeout(function() {
+      uploadDriveData(showMessage);
+    }, 1500);
+
+    return false;
   }
 
   driveSyncBusy = true;
@@ -580,23 +601,25 @@ return true;
       }
     );
 
+    hasUnsavedChanges = false;
+
     if (showMessage) {
       showToast('Google Drive-এ সব তথ্য সেভ হয়েছে');
     }
 
+    return true;
+
   } catch (error) {
     console.error('Drive save error:', error);
-
-    if (showMessage) {
-      showToast('Drive-এ সেভ হয়নি। আবার সংযোগ করুন।');
-    } else {
-      showToast('Drive সেভে সমস্যা হয়েছে। সংযোগ পরীক্ষা করুন।');
-    }
+    hasUnsavedChanges = true;
+    showToast('Drive-এ সেভ হয়নি। আবার চেষ্টা করুন।');
+    return false;
 
   } finally {
     driveSyncBusy = false;
   }
 }
+
     const ROW_COUNT = 140;
     const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 
@@ -667,7 +690,7 @@ year: new Date().getFullYear(),
 
     
 
-function loadState() {
+ let state = defaultState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
 
