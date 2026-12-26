@@ -812,7 +812,7 @@ tbody.appendChild(tr);
   return total + rows.filter(r => String(r.room || '').trim() !== '').length;
 }, 0).toLocaleString('bn-BD'), 'মাসিক হিসাবের রুম নম্বর থেকে'],
     ['সক্রিয় ভাড়াটিয়া', activeTenants.toLocaleString('bn-BD'), 'মাসিক হিসাব থেকে'],
-    ['সর্ব মোট ভাড়া', '৳' + totalRent.toLocaleString('bn-BD'), 'বিল বাদে মূল ভাড়া'],
+    ['চলতি মোট ভাড়া', '৳' + totalRent.toLocaleString('bn-BD'), 'বিল বাদে মূল ভাড়া'],
     ['বাসা খালির সংখ্যা', vacantRooms, 'হাইলাইট/খালি'],
     ['বাসা খালির পরিমাণ', '৳' + vacantAmount.toLocaleString('bn-BD'), 'আনুমানিক'],
     ['চলতি সর্বমোট', '৳' + (totalRent + totalGas + totalGarbage + totalElectric).toLocaleString('bn-BD'), 'মূল + গ্যাস + ময়লা + বিদ্যুৎ'],
