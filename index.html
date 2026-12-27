@@ -449,23 +449,41 @@ function loadState() {
     }
 
     
+
 function saveState() {
   try {
+
     if (window.__storageLoadError) {
-      showToast('পুরোনো তথ্য লোড হয়নি। রিস্টোর করুন');
+      showToast('পুরোনো তথ্য লোড হয়নি। আগে ব্যাকআপ রিস্টোর করুন');
       return false;
     }
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    // অ্যাপের সব তথ্য JSON-এ রূপান্তর
+    const saveData = JSON.stringify(state);
+
+    if (!saveData) {
+      throw new Error('তথ্য প্রস্তুত করা যায়নি');
+    }
+
+    // লোকাল স্টোরেজে সংরক্ষণ
+    localStorage.setItem(STORAGE_KEY, saveData);
 
     return true;
 
   } catch (error) {
+
     console.error('Save Error:', error);
-    showToast('স্টোরেজ পূর্ণ বা সেভ করা যায়নি');
+
+    if (error.name === 'QuotaExceededError') {
+      showToast('স্টোরেজ পূর্ণ! ব্যাকআপ নিন');
+    } else {
+      showToast('তথ্য সেভ করা যায়নি');
+    }
+
     return false;
   }
 }
+
 
 
     function manualSave() {
