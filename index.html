@@ -157,6 +157,9 @@
       font-weight: bold;
       box-shadow: 0 3px 10px rgba(0,0,0,0.25);
     }
+    #sheetBody tr.selected-sheet-row td {
+  background-color: #bfdbfe !important;
+}
   </style>
 </head>
 <body>
@@ -673,17 +676,111 @@ function ensureSheet(month, houseId) {
       showToast('নতুন বাড়ি যুক্ত হয়েছে');
     }
 
-    function addCustomColumn() {
-      const colName = prompt('নতুন কলামের নাম লিখুন (যেমন: পানির বিল / সার্ভিস চার্জ):');
-      if (!colName || !colName.trim()) return;
-      const house = state.houses.find(h => h.id === state.activeHouseId);
-      if (!house) return;
-      house.customCols = house.customCols || [];
-      house.customCols.push(colName.trim());
-      saveState();
-      renderSheet();
-      showToast('কাস্টম কলাম যুক্ত হয়েছে');
-    }
+    
+function addCustomColumn() {
+  const colName = prompt(
+    'নতুন কলামের নাম লিখুন (যেমন: পানির বিল / সার্ভিস চার্জ):'
+  );
+
+  if (!colName || !colName.trim()) return;
+
+  const name = colName.trim();
+
+  const house = state.houses.find(
+    h => h.id === state.activeHouseId
+  );
+
+  if (!house) {
+    showToast('আগে একটি বাড়ি নির্বাচন করুন');
+    return;
+  }
+
+  house.customCols = house.customCols || [];
+
+  // একই নামের কলাম আছে কি না পরীক্ষা
+  const alreadyExists = house.customCols.some(
+    col => String(col).trim().toLowerCase() === name.toLowerCase()
+  );
+
+  if (alreadyExists) {
+    showToast('এই নামে কলাম আগে থেকেই আছে');
+    return;
+  }
+
+  house.customCols.push(name);
+
+  if (!saveState()) {
+    house.customCols.pop();
+    showToast('কলাম সেভ করা যায়নি');
+    return;
+  }
+
+  renderSheet();
+  showToast('কাস্টম কলাম যুক্ত হয়েছে');
+}
+
+    
+function deleteCustomColumn(colIndex) {
+  const house = state.houses.find(
+    h => h.id === state.activeHouseId
+  );
+
+  if (!house || !Array.isArray(house.customCols)) return;
+
+  const colName = house.customCols[colIndex];
+
+  if (!colName) return;
+
+  if (!confirm(
+    '"' + colName + '" কলামটি মুছে ফেললে সব মাসের এই কলামের তথ্যও মুছে যাবে। আপনি কি নিশ্চিত?'
+  )) {
+    return;
+  }
+
+  // আগের তথ্য ব্যাকআপ রাখা
+  const oldCols = [...house.customCols];
+  const oldValues = [];
+
+  Object.keys(state.sheets).forEach(month => {
+    const monthSheets = state.sheets[month];
+
+    Object.keys(monthSheets || {}).forEach(houseId => {
+      if (houseId !== house.id) return;
+
+      (monthSheets[houseId] || []).forEach((row, idx) => {
+        if (row.custom &&
+            Object.prototype.hasOwnProperty.call(row.custom, colName)) {
+          oldValues.push({
+            row,
+            idx,
+            value: row.custom[colName]
+          });
+
+          delete row.custom[colName];
+        }
+      });
+    });
+  });
+
+  // কলামের নাম মুছে ফেলা
+  house.customCols.splice(colIndex, 1);
+
+  if (!saveState()) {
+    // সেভ ব্যর্থ হলে আগের তথ্য ফিরিয়ে দেওয়া
+    house.customCols = oldCols;
+
+    oldValues.forEach(item => {
+      item.row.custom = item.row.custom || {};
+      item.row.custom[colName] = item.value;
+    });
+
+    return;
+  }
+
+  renderSheet();
+  showToast('কাস্টম কলাম মুছে ফেলা হয়েছে');
+}
+
 
     function computeRow(r) {
       const rent = Number(r.rent) || 0;
@@ -863,41 +960,72 @@ function ensureSheet(month, houseId) {
       reader.readAsDataURL(file);
     }
 
-    function saveTenant(event) {
-      event.preventDefault();
-      const id = document.getElementById('tenantId').value || ('t_' + Date.now());
-      const obj = {
-        id,
-        houseId: document.getElementById('tHouse').value,
-        room: document.getElementById('tRoom').value.trim(),
-        name: document.getElementById('tName').value.trim(),
-        phone: document.getElementById('tPhone').value.trim(),
-        gender: document.getElementById('tGender').value,
-        father: document.getElementById('tFather').value.trim(),
-        mother: document.getElementById('tMother').value.trim(),
-        religion: document.getElementById('tReligion').value,
-        nationality: document.getElementById('tNationality').value.trim() || 'বাংলাদেশী',
-        marital: document.getElementById('tMarital').value,
-        village: document.getElementById('tVillage').value.trim(),
-        post: document.getElementById('tPost').value.trim(),
-        union: document.getElementById('tUnion').value.trim(),
-        upazila: document.getElementById('tUpazila').value.trim(),
-        district: document.getElementById('tDistrict').value.trim(),
-        nid: document.getElementById('tNid').value.trim(),
-        family: Number(document.getElementById('tFamily').value) || 1,
-        moveIn: document.getElementById('tMoveIn').value,
-        status: document.getElementById('tStatus').value,
-        photo: currentPhotoData
-      };
-      const idx = state.tenants.findIndex(t => t.id === id);
-      if (idx >= 0) state.tenants[idx] = obj;
-      else state.tenants.unshift(obj);
-      saveState();
-      resetTenantForm();
-      renderDashboard();
-      renderTenants();
-      showToast('ভাড়াটিয়ার তথ্য সংরক্ষণ হয়েছে');
-    }
+    
+function saveTenant(event) {
+  event.preventDefault();
+
+  const id =
+    document.getElementById('tenantId').value ||
+    ('t_' + Date.now());
+
+  const obj = {
+    id,
+    houseId: document.getElementById('tHouse').value,
+    room: document.getElementById('tRoom').value.trim(),
+    name: document.getElementById('tName').value.trim(),
+    phone: document.getElementById('tPhone').value.trim(),
+    gender: document.getElementById('tGender').value,
+    father: document.getElementById('tFather').value.trim(),
+    mother: document.getElementById('tMother').value.trim(),
+    religion: document.getElementById('tReligion').value,
+    nationality:
+      document.getElementById('tNationality').value.trim() ||
+      'বাংলাদেশী',
+    marital: document.getElementById('tMarital').value,
+    village: document.getElementById('tVillage').value.trim(),
+    post: document.getElementById('tPost').value.trim(),
+    union: document.getElementById('tUnion').value.trim(),
+    upazila: document.getElementById('tUpazila').value.trim(),
+    district: document.getElementById('tDistrict').value.trim(),
+    nid: document.getElementById('tNid').value.trim(),
+    family: Number(document.getElementById('tFamily').value) || 1,
+    moveIn: document.getElementById('tMoveIn').value,
+    status: document.getElementById('tStatus').value,
+    photo: currentPhotoData
+  };
+
+  // নাম ও বাড়ি যাচাই
+  if (!obj.houseId) {
+    showToast('আগে বাড়ি নির্বাচন করুন');
+    return;
+  }
+
+  if (!obj.name) {
+    showToast('ভাড়াটিয়ার নাম লিখুন');
+    return;
+  }
+
+  const idx = state.tenants.findIndex(t => t.id === id);
+
+  if (idx >= 0) {
+    state.tenants[idx] = obj;
+  } else {
+    state.tenants.unshift(obj);
+  }
+
+  // সেভ সফল না হলে ফর্ম রিসেট হবে না
+  if (!saveState()) {
+    showToast('ভাড়াটিয়ার তথ্য সেভ হয়নি');
+    return;
+  }
+
+  resetTenantForm();
+  renderDashboard();
+  renderTenants();
+
+  showToast('ভাড়াটিয়ার তথ্য সংরক্ষণ হয়েছে');
+}
+
 
     function resetTenantForm() {
       document.getElementById('tenantForm').reset();
@@ -1009,7 +1137,17 @@ function ensureSheet(month, houseId) {
         <tr>
           <th>ক্রমিক</th><th>রুম নং</th><th>ভাড়াটিয়া নাম</th><th>মোবাইল নং</th>
           <th>বাসা ভাড়া</th><th>গ্যাস বিল</th><th>ময়লা বিল</th><th>বিদ্যুৎ বিল</th>
-          ${customCols.map(c => `<th>${c}</th>`).join('')}
+          ${customCols.map((c, i) => `
+  <th>
+    ${c}
+    <button
+      type="button"
+      onclick="deleteCustomColumn(${i})"
+      style="color:red;border:0;background:none;font-weight:bold;cursor:pointer;"
+      title="এই কলাম মুছুন"
+    >×</button>
+  </th>
+`).join('')}
           <th>চলতি মোট</th><th>পূর্বের বাকি</th><th>সর্ব মোট</th><th>পরিশোধ</th><th>বাকি</th><th>বাকি পরিশোধ</th><th>মার্ক</th>
         </tr>
       `;
@@ -1073,29 +1211,68 @@ function ensureSheet(month, houseId) {
       `;
     }
 
-    function selectSheetRow(index) {
-      selectedSheetRow = index;
-      document.querySelectorAll('#sheetBody tr').forEach(row => row.querySelectorAll('td').forEach(td => { td.style.backgroundColor = ''; }));
-      const selected = document.querySelector(`#sheetBody tr[data-row-index="${index}"]`);
-      if (selected) selected.querySelectorAll('td').forEach(td => { td.style.backgroundColor = '#bfdbfe'; });
-    }
+    
+function selectSheetRow(index) {
+  selectedSheetRow = index;
 
-    function updateCell(idx, field, val) {
-      const rows = ensureSheet(state.month, state.activeHouseId);
-      if (!rows[idx]) return;
-      rows[idx][field] = val;
-      saveState();
-      renderDashboard();
-      renderSheet();
-    }
+  // আগের নির্বাচিত রো-এর রং সরানো
+  document.querySelectorAll('#sheetBody tr').forEach(row => {
+    row.classList.remove('selected-sheet-row');
+  });
 
-    function updateCustomCell(idx, col, val) {
-      const rows = ensureSheet(state.month, state.activeHouseId);
-      if (!rows[idx]) return;
-      rows[idx].custom = rows[idx].custom || {};
-      rows[idx].custom[col] = val;
-      saveState();
-    }
+  // শুধু নির্দিষ্ট রো নির্বাচন
+  const selected = document.querySelector(
+    `#sheetBody tr[data-row-index="${index}"]`
+  );
+
+  if (selected) {
+    selected.classList.add('selected-sheet-row');
+  }
+}
+
+
+    
+function updateCell(idx, field, val) {
+  const rows = ensureSheet(state.month, state.activeHouseId);
+
+  if (!rows[idx]) return;
+
+  // নতুন তথ্য সংরক্ষণ
+  rows[idx][field] = val;
+
+  // লোকাল স্টোরেজে সেভ
+  const saved = saveState();
+
+  if (!saved) {
+    showToast('তথ্য সেভ হয়নি!');
+    return;
+  }
+
+  // ড্যাশবোর্ড ও মাসিক হিসাব আপডেট
+  renderDashboard();
+  renderSheet();
+}
+
+
+  
+function updateCustomCell(idx, col, val) {
+  const rows = ensureSheet(state.month, state.activeHouseId);
+
+  if (!rows[idx]) return;
+
+  rows[idx].custom = rows[idx].custom || {};
+
+  rows[idx].custom[col] = val;
+
+  // লোকাল স্টোরেজে সেভ
+  if (!saveState()) {
+    showToast('কাস্টম কলামের তথ্য সেভ হয়নি!');
+    return;
+  }
+
+  showToast('তথ্য সেভ হয়েছে');
+}
+
 
     function downloadCurrentCSV() {
       const house = state.houses.find(h => h.id === state.activeHouseId) || state.houses[0];
