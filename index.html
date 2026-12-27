@@ -1517,6 +1517,21 @@ function moveToNextSheetRow() {
 }
 
 
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'inline-flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+
+  const btn = document.getElementById('installBtn');
+  if (btn) btn.style.display = 'none';
+});
+
     
 async function installPWA() {
   if (!deferredPrompt) {
