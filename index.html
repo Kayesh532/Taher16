@@ -1230,15 +1230,15 @@ function saveTenant(event) {
     }
 
     
+
+
 function selectSheetRow(index) {
   selectedSheetRow = index;
 
-  // আগের নির্বাচিত রো-এর রং সরানো
   document.querySelectorAll('#sheetBody tr').forEach(row => {
     row.classList.remove('selected-sheet-row');
   });
 
-  // শুধু নির্দিষ্ট রো নির্বাচন
   const selected = document.querySelector(
     `#sheetBody tr[data-row-index="${index}"]`
   );
@@ -1247,6 +1247,21 @@ function selectSheetRow(index) {
     selected.classList.add('selected-sheet-row');
   }
 }
+
+// অন্য কলামে টাচ করলে সিলেকশন বাতিল
+document.getElementById('sheetBody').addEventListener('pointerdown', function(e) {
+
+  if (e.target.closest('.row-selector')) return;
+
+  selectedSheetRow = -1;
+
+  document.querySelectorAll('#sheetBody tr').forEach(row => {
+    row.classList.remove('selected-sheet-row');
+  });
+
+});
+
+
 
 
     
