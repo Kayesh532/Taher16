@@ -10,28 +10,6 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon-192.svg" type="image/svg+xml" />
   <title>বাসা ভাড়া হিসাব — অ্যান্ড্রয়েড অ্যাপ</title>
-  /* মাসিক হিসাবের টেবিল স্ক্রল */
-#panel-sheets .table-wrap {
-  max-height: 70vh;
-  overflow: auto;
-  position: relative;
-}
-
-/* টেবিলের হেডার স্থির রাখা */
-#sheetTable thead th {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: #0f766e !important;
-  color: #fff;
-  white-space: nowrap;
-}
-
-/* হেডার ও কলামের সীমানা */
-#sheetTable {
-  border-collapse: separate;
-  border-spacing: 0;
-}
   <style>
     .sheet-table thead th {
   position: sticky;
@@ -206,6 +184,27 @@
 /* হেডারের লেখা এক লাইনে থাকবে */
 #sheetHead th {
   white-space: nowrap;
+}
+    /* মাসিক হিসাবের টেবিল স্ক্রল */
+#panel-sheets .table-wrap {
+  max-height: 70vh;
+  overflow: auto;
+  position: relative;
+}
+
+/* টেবিলের হেডার স্থির রাখা */
+#sheetTable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #0f766e !important;
+  color: #fff;
+  white-space: nowrap;
+}
+
+#sheetTable {
+  border-collapse: separate;
+  border-spacing: 0;
 }
   </style>
 </head>
