@@ -1460,49 +1460,81 @@ function importJSON(e) {
       window.visualViewport.addEventListener('scroll', updateSheetNextButton);
     }
 
-    function moveToNextSheetRow() {
-      const current = sheetKeyboardInput;
-      if (!current || !current.isConnected) return;
-      const currentRow = current.closest('tr');
-      if (!currentRow) return;
-      const columnIndex = current.closest('td').cellIndex;
-      let nextRow = currentRow.nextElementSibling;
-      let nextInput = null;
+    
+function moveToNextSheetRow() {
+  const current = sheetKeyboardInput;
 
-      while (nextRow) {
-        const cell = nextRow.cells[columnIndex];
-        if (cell) {
-          nextInput = cell.querySelector('input:not([type="checkbox"]), select, textarea');
-          if (nextInput) break;
-        }
-        nextRow = nextRow.nextElementSibling;
-      }
+  if (!current || !current.isConnected) return;
 
-      if (!nextInput) return showToast('শেষ রোতে পৌঁছে গেছেন');
-      selectedSheetRow = Number(nextRow.dataset.rowIndex);
-      nextInput.focus();
-      sheetKeyboardInput = nextInput;
-      selectSheetRow(selectedSheetRow);
-      nextInput.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-      setTimeout(updateSheetNextButton, 200);
+  const currentRow = current.closest('tr');
+  const currentCell = current.closest('td');
+
+  if (!currentRow || !currentCell) return;
+
+  const columnIndex = currentCell.cellIndex;
+  let nextRow = currentRow.nextElementSibling;
+  let nextInput = null;
+
+  while (nextRow) {
+    const cell = nextRow.cells[columnIndex];
+
+    if (cell) {
+      nextInput = cell.querySelector(
+        'input:not([type="checkbox"]), select, textarea'
+      );
+
+      if (nextInput && !nextInput.disabled) break;
     }
 
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('installBtn').style.display = 'inline-flex';
+    nextRow = nextRow.nextElementSibling;
+  }
+
+  if (!nextInput) {
+    showToast('শেষ রোতে পৌঁছে গেছেন');
+    return;
+  }
+
+  selectedSheetRow = Number(nextRow.dataset.rowIndex);
+
+  // পরবর্তী ইনপুট আগে সংরক্ষণ
+  sheetKeyboardInput = nextInput;
+
+  // পরবর্তী রো নির্বাচন
+  selectSheetRow(selectedSheetRow);
+
+  // একই কলামে পরবর্তী রোতে ফোকাস
+  requestAnimationFrame(() => {
+    nextInput.focus({ preventScroll: true });
+
+    nextInput.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+      inline: 'nearest'
     });
 
-    async function installPWA() {
-      if (!deferredPrompt) {
-        alert('এখন ইনস্টল করা যাচ্ছে না। Chrome মেনু থেকে Install app চেষ্টা করুন।');
-        return;
-      }
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById('installBtn').style.display = 'none';
-    }
+    updateSheetNextButton();
+  });
+}
+
+
+    
+async function installPWA() {
+  if (!deferredPrompt) {
+    alert('ইনস্টল অপশন এখন প্রস্তুত নয়। Chrome মেনু থেকে Install app অথবা Add to Home screen নির্বাচন করুন।');
+    return;
+  }
+
+  deferredPrompt.prompt();
+
+  const result = await deferredPrompt.userChoice;
+
+  if (result.outcome === 'accepted') {
+    document.getElementById('installBtn').style.display = 'none';
+  }
+
+  deferredPrompt = null;
+}
+
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
