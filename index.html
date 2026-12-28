@@ -415,74 +415,6 @@
 
   <main class="container">
     <section id="panel-dashboard" class="panel active">
-      <section id="panel-expenses" class="panel">
-  <div class="card">
-    <h3 class="card-title">খরচের হিসাব</h3>
-
-    <p id="expenseMonthLabel"></p>
-
-    <form id="expenseForm" onsubmit="saveExpenseForm(event)">
-      <input type="hidden" id="expenseId">
-
-      <div class="form-grid">
-        <div class="field">
-          <label>তারিখ</label>
-          <input type="date" id="expenseDate" required>
-        </div>
-
-        <div class="field">
-          <label>বিবরণ</label>
-          <input type="text" id="expenseDescription"
-            placeholder="যেমন: মেরামত খরচ" required>
-        </div>
-
-        <div class="field">
-          <label>টাকার পরিমাণ</label>
-          <input type="number" id="expenseAmount"
-            min="0" step="0.01" placeholder="টাকার পরিমাণ" required>
-        </div>
-
-        <div class="field">
-          <label>মন্তব্য</label>
-          <input type="text" id="expenseNote"
-            placeholder="প্রয়োজনে মন্তব্য লিখুন">
-        </div>
-      </div>
-
-      <div class="controls">
-        <button type="submit" class="btn btn-primary" id="expenseSubmitBtn">
-          খরচ যোগ করুন
-        </button>
-        <button type="button" class="btn btn-outline"
-          onclick="cancelExpenseEdit()">বাতিল</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="card">
-    <h3 class="card-title">মাসিক খরচের তালিকা</h3>
-
-    <h3>
-      এই মাসের মোট খরচ:
-      <strong id="expenseMonthlyTotal">০ টাকা</strong>
-    </h3>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>ক্রমিক নং</th>
-            <th>তারিখ</th>
-            <th>বিবরণ</th>
-            <th>টাকার পরিমাণ</th>
-            <th>মন্তব্য</th>
-          </tr>
-        </thead>
-        <tbody id="expenseTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-</section>
       <div class="controls">
         <label for="monthSelect"><strong>মাস:</strong></label>
         <select id="monthSelect" onchange="changeMonth(this.value)">
@@ -761,6 +693,114 @@
         </div>
       </div>
     </section>
+      
+<section id="panel-expenses" class="panel">
+
+  <div class="card">
+    <h3 class="card-title">খরচের হিসাব</h3>
+
+    <p id="expenseMonthLabel"></p>
+
+    <form id="expenseForm" onsubmit="saveExpenseForm(event)">
+      <input type="hidden" id="expenseId">
+
+      <div class="form-grid">
+
+        <div class="field">
+          <label>তারিখ</label>
+          <input type="date" id="expenseDate" required>
+        </div>
+
+        <div class="field">
+          <label>বিবরণ</label>
+          <input
+            type="text"
+            id="expenseDescription"
+            placeholder="যেমন: মেরামত খরচ"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label>টাকার পরিমাণ</label>
+          <input
+            type="number"
+            id="expenseAmount"
+            min="0"
+            step="0.01"
+            placeholder="টাকার পরিমাণ"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label>মন্তব্য</label>
+          <input
+            type="text"
+            id="expenseNote"
+            placeholder="প্রয়োজনে মন্তব্য লিখুন"
+          >
+        </div>
+
+      </div>
+
+      <div class="controls">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          id="expenseSubmitBtn"
+        >
+          খরচ যোগ করুন
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline"
+          onclick="cancelExpenseEdit()"
+        >
+          বাতিল
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+
+  <div class="card">
+
+    <h3 class="card-title">মাসিক খরচের তালিকা</h3>
+
+    <h3>
+      এই মাসের মোট খরচ:
+      <strong id="expenseMonthlyTotal">০ টাকা</strong>
+    </h3>
+
+    <div class="table-wrap">
+
+      <table>
+        <thead>
+          <tr>
+            <th>ক্রমিক নং</th>
+            <th>তারিখ</th>
+            <th>বিবরণ</th>
+            <th>টাকার পরিমাণ</th>
+            <th>মন্তব্য</th>
+          </tr>
+        </thead>
+
+        <tbody id="expenseTableBody">
+          <tr>
+            <td colspan="5">এখনো কোনো খরচ যোগ করা হয়নি</td>
+          </tr>
+        </tbody>
+
+      </table>
+
+    </div>
+  </div>
+
+</section>
+
   </main>
 
   <div class="toast" id="toast"></div>
