@@ -1200,7 +1200,9 @@ function deleteCustomColumn(colIndex) {
         yearSelect.value = String(state.year);
       }
 
-      let totalRent = 0, totalGas = 0, totalGarbage = 0, totalElectric = 0, totalPaid = 0, totalDue = 0;
+      let totalRent = 0, totalGas = 0, totalGarbage = 0;
+let totalElectric = 0, totalPaid = 0, totalDue = 0;
+let totalPreviousDue = 0, totalCurrentDue = 0;
       let activeTenants = 0, vacantRooms = 0, vacantAmount = 0;
 
       const tbody = document.getElementById('houseSummaryBody');
@@ -1212,6 +1214,10 @@ function deleteCustomColumn(colIndex) {
 
         rows.forEach(r => {
           const c = computeRow(r);
+          if (!r.highlight) {
+  totalPreviousDue += c.previousDueRemaining;
+  totalCurrentDue += c.currentDue;
+}
           const hasTenant = (r.tenantName || '').trim().length > 0 && (r.tenantName || '').trim() !== 'খালি';
           if (hasTenant && !r.highlight) {
             hActive++; activeTenants++; hRent += c.rent;
@@ -1264,6 +1270,8 @@ function deleteCustomColumn(colIndex) {
         ['চলতি সর্বমোট', '৳' + (totalRent + totalGas + totalGarbage + totalElectric).toLocaleString('bn-BD'), 'মূল + গ্যাস + ময়লা + বিদ্যুৎ'],
         ['সর্বমোট ভাড়া', '৳' + totalBaseRentAllRooms.toLocaleString('bn-BD'), 'রুম নম্বর দেওয়া সব রুমের মূল ভাড়া'],
         ['মোট আদায়', '৳' + totalPaid.toLocaleString('bn-BD'), 'চলতি মাসে জমা'],
+        ['পূর্বের বাকি', '৳' + totalPreviousDue.toLocaleString('bn-BD'), 'আগের মাসের অপরিশোধিত বাকি'],
+['চলতি বাকি', '৳' + totalCurrentDue.toLocaleString('bn-BD'), 'শুধু বর্তমান মাসের বাকি'],
         ['মোট বকেয়া', '৳' + totalDue.toLocaleString('bn-BD'), 'এখনো পাওনা']
       ];
 
