@@ -392,7 +392,47 @@
     font-size: 14px;
   }
 }
+/* খরচের হিসাবের টেবিল ছোট ও সুন্দর করা */
+#panel-expenses .table-wrap table {
+  width: 100%;
+  min-width: 550px;
+  table-layout: fixed;
+}
 
+#panel-expenses .table-wrap th,
+#panel-expenses .table-wrap td {
+  padding: 10px 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+/* পাঁচটি কলামের নির্দিষ্ট প্রস্থ */
+#panel-expenses table th:nth-child(1),
+#panel-expenses table td:nth-child(1) {
+  width: 50px;
+  text-align: center;
+}
+
+#panel-expenses table th:nth-child(2),
+#panel-expenses table td:nth-child(2) {
+  width: 110px;
+}
+
+#panel-expenses table th:nth-child(3),
+#panel-expenses table td:nth-child(3) {
+  width: 140px;
+}
+
+#panel-expenses table th:nth-child(4),
+#panel-expenses table td:nth-child(4) {
+  width: 110px;
+}
+
+#panel-expenses table th:nth-child(5),
+#panel-expenses table td:nth-child(5) {
+  width: 140px;
+}
   </style>
 </head>
 <body>
