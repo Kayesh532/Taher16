@@ -415,6 +415,74 @@
 
   <main class="container">
     <section id="panel-dashboard" class="panel active">
+      <section id="panel-expenses" class="panel">
+  <div class="card">
+    <h3 class="card-title">খরচের হিসাব</h3>
+
+    <p id="expenseMonthLabel"></p>
+
+    <form id="expenseForm" onsubmit="saveExpenseForm(event)">
+      <input type="hidden" id="expenseId">
+
+      <div class="form-grid">
+        <div class="field">
+          <label>তারিখ</label>
+          <input type="date" id="expenseDate" required>
+        </div>
+
+        <div class="field">
+          <label>বিবরণ</label>
+          <input type="text" id="expenseDescription"
+            placeholder="যেমন: মেরামত খরচ" required>
+        </div>
+
+        <div class="field">
+          <label>টাকার পরিমাণ</label>
+          <input type="number" id="expenseAmount"
+            min="0" step="0.01" placeholder="টাকার পরিমাণ" required>
+        </div>
+
+        <div class="field">
+          <label>মন্তব্য</label>
+          <input type="text" id="expenseNote"
+            placeholder="প্রয়োজনে মন্তব্য লিখুন">
+        </div>
+      </div>
+
+      <div class="controls">
+        <button type="submit" class="btn btn-primary" id="expenseSubmitBtn">
+          খরচ যোগ করুন
+        </button>
+        <button type="button" class="btn btn-outline"
+          onclick="cancelExpenseEdit()">বাতিল</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">মাসিক খরচের তালিকা</h3>
+
+    <h3>
+      এই মাসের মোট খরচ:
+      <strong id="expenseMonthlyTotal">০ টাকা</strong>
+    </h3>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ক্রমিক নং</th>
+            <th>তারিখ</th>
+            <th>বিবরণ</th>
+            <th>টাকার পরিমাণ</th>
+            <th>মন্তব্য</th>
+          </tr>
+        </thead>
+        <tbody id="expenseTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
       <div class="controls">
         <label for="monthSelect"><strong>মাস:</strong></label>
         <select id="monthSelect" onchange="changeMonth(this.value)">
@@ -740,6 +808,7 @@
         houses: [],
         tenants: [],
         sheets: {},
+        expenses: [],
         carryForwardDoneV2: {},
         activeHouseId: null
       };
@@ -758,7 +827,9 @@ function loadState() {
         !parsed.sheets || typeof parsed.sheets !== 'object') {
       throw new Error('সংরক্ষিত তথ্যের কাঠামো সঠিক নয়');
     }
-
+parsed.expenses = Array.isArray(parsed.expenses)
+  ? parsed.expenses
+  : [];
     const currentYear = new Date().getFullYear();
 
     parsed.year = Number(parsed.year) || currentYear;
@@ -1742,14 +1813,13 @@ function importJSON(e) {
 
       // রিস্টোর করা তথ্য প্রস্তুত
       state = {
-        ...defaultState(),
-        ...parsed,
-        houses: parsed.houses,
-        tenants: Array.isArray(parsed.tenants)
-          ? parsed.tenants
-          : [],
-        sheets: parsed.sheets
-      };
+  ...defaultState(),
+  ...parsed,
+  houses: parsed.houses,
+  tenants: Array.isArray(parsed.tenants) ? parsed.tenants : [],
+  sheets: parsed.sheets,
+  expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+};
 
       // রিস্টোরের সময় আগের লোড-সমস্যার বাধা সরানো
       window.__storageLoadError = false;
@@ -1785,14 +1855,156 @@ function importJSON(e) {
   reader.readAsText(file);
 }
 
-    
+    function escapeExpenseText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[ch]);
+}
+
+function renderExpenses() {
+  const monthIndex = MONTHS.indexOf(state.selectedMonth) + 1;
+  const monthNumber = String(monthIndex).padStart(2, '0');
+  const monthKey = `${state.year}-${monthNumber}`;
+
+  const label = document.getElementById('expenseMonthLabel');
+  const tbody = document.getElementById('expenseTableBody');
+  const totalBox = document.getElementById('expenseMonthlyTotal');
+
+  if (!tbody || !totalBox) return;
+
+  if (label) {
+    label.textContent =
+      `নির্বাচিত মাস: ${state.selectedMonth} ${state.year}`;
+  }
+
+  const expenses = (state.expenses || [])
+    .filter(item => String(item.date || '').startsWith(monthKey))
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+  const total = expenses.reduce(
+    (sum, item) => sum + (Number(item.amount) || 0), 0
+  );
+
+  totalBox.textContent =
+    total.toLocaleString('bn-BD') + ' টাকা';
+
+  if (!expenses.length) {
+    tbody.innerHTML =
+      '<tr><td colspan="5">এই মাসে কোনো খরচের হিসাব নেই</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = expenses.map((item, index) => `
+    <tr>
+      <td>${index + 1}</td>
+      <td>${escapeExpenseText(item.date)}</td>
+      <td>${escapeExpenseText(item.description)}</td>
+      <td>${(Number(item.amount) || 0).toLocaleString('bn-BD')} টাকা</td>
+      <td>
+        ${escapeExpenseText(item.note)}
+        <div class="controls">
+          <button class="btn btn-outline"
+            onclick="editExpense('${item.id}')">সম্পাদনা</button>
+          <button class="btn btn-danger"
+            onclick="deleteExpense('${item.id}')">মুছুন</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function saveExpenseForm(event) {
+  event.preventDefault();
+
+  const id = document.getElementById('expenseId').value;
+  const date = document.getElementById('expenseDate').value;
+  const description =
+    document.getElementById('expenseDescription').value.trim();
+  const amount =
+    Number(document.getElementById('expenseAmount').value);
+  const note =
+    document.getElementById('expenseNote').value.trim();
+
+  if (!date || !description || !Number.isFinite(amount) || amount < 0) {
+    alert('তারিখ, বিবরণ ও সঠিক টাকার পরিমাণ দিন।');
+    return;
+  }
+
+  const oldExpenses = [...(state.expenses || [])];
+
+  if (id) {
+    const index = state.expenses.findIndex(item => item.id === id);
+    if (index !== -1) {
+      state.expenses[index] = { id, date, description, amount, note };
+    }
+  } else {
+    state.expenses.push({
+      id: 'exp_' + Date.now(),
+      date,
+      description,
+      amount,
+      note
+    });
+  }
+
+  saveState();
+  cancelExpenseEdit();
+  renderExpenses();
+}
+
+function editExpense(id) {
+  const item = state.expenses.find(expense => expense.id === id);
+  if (!item) return;
+
+  document.getElementById('expenseId').value = item.id;
+  document.getElementById('expenseDate').value = item.date;
+  document.getElementById('expenseDescription').value = item.description;
+  document.getElementById('expenseAmount').value = item.amount;
+  document.getElementById('expenseNote').value = item.note || '';
+
+  document.getElementById('expenseSubmitBtn').textContent =
+    'পরিবর্তন সংরক্ষণ করুন';
+
+  document.getElementById('expenseForm').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+
+function cancelExpenseEdit() {
+  const form = document.getElementById('expenseForm');
+  if (!form) return;
+
+  form.reset();
+  document.getElementById('expenseId').value = '';
+  document.getElementById('expenseDate').value =
+    new Date().toISOString().slice(0, 10);
+
+  document.getElementById('expenseSubmitBtn').textContent =
+    'খরচ যোগ করুন';
+}
+
+function deleteExpense(id) {
+  if (!confirm('এই খরচের হিসাবটি মুছে ফেলবেন?')) return;
+
+  const oldExpenses = [...state.expenses];
+  state.expenses = state.expenses.filter(item => item.id !== id);
+
+  saveState();
+  renderExpenses();
+}
 
     function renderAll() {
-      populateHouseSelects();
-      renderDashboard();
-      renderTenants();
-      renderSheet();
-    }
+  populateHouseSelects();
+  renderDashboard();
+  renderTenants();
+  renderSheet();
+  renderExpenses();
+}
 
     function updateSheetNextButton() {
       const btn = document.getElementById('sheetNextBtn');
@@ -1927,6 +2139,12 @@ async function installPWA() {
     }
 
     Object.assign(window, {
+      addExpense,
+editExpense,
+deleteExpense,
+renderExpenses,
+saveExpenseForm,
+cancelExpenseEdit,
       openHouseSheet, renameHouse, deleteHouse, installPWA, exportAllJSON, importJSON,
       switchTab, changeMonth, changeYear, addHousePrompt, addCustomColumn, manualSave,
       handlePhoto, saveTenant, resetTenantForm, editTenant, deleteTenant, renderTenants,
