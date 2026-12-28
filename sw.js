@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'basa-vara-v4';
+const CACHE_NAME = 'basa-vara-v5';
 
 const ASSETS = [
   './',
