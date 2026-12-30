@@ -173,6 +173,40 @@
     #sheetBody tr.selected-sheet-row td {
   background-color: #bfdbfe !important;
 }
+    
+/* ক্রমিক ও রুম নম্বর বাম পাশে স্থির রাখা */
+.table-wrap th:nth-child(1),
+.table-wrap td:nth-child(1) {
+  position: sticky;
+  left: 0;
+  min-width: 48px;
+  z-index: 12;
+  background: #fff;
+}
+
+.table-wrap th:nth-child(2),
+.table-wrap td:nth-child(2) {
+  position: sticky;
+  left: 48px;
+  min-width: 65px;
+  z-index: 12;
+  background: #fff;
+}
+
+/* স্থির হেডারের রং */
+.table-wrap th:nth-child(1),
+.table-wrap th:nth-child(2) {
+  background: #1e293b;
+  color: #fff;
+  z-index: 15;
+}
+
+/* হাইলাইট করা রো */
+.table-wrap tr.row-highlight td:nth-child(1),
+.table-wrap tr.row-highlight td:nth-child(2) {
+  background: var(--highlight) !important;
+}
+
     /* মাসিক হিসাবের হেডার স্ক্রল করলেও উপরে স্থির থাকবে */
 #sheetHead th {
   position: sticky;
