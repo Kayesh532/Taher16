@@ -1821,33 +1821,23 @@ document.getElementById('sheetBody').addEventListener('pointerdown', function(e)
 
 });
 
-
-
-
-    
 function updateCell(idx, field, val) {
   const rows = ensureSheet(state.month, state.activeHouseId);
 
   if (!rows[idx]) return;
 
-  // নতুন তথ্য সংরক্ষণ
   rows[idx][field] = val;
 
-  // লোকাল স্টোরেজে সেভ
-  const saved = saveState();
-
-  if (!saved) {
+  if (!saveState()) {
     showToast('তথ্য সেভ হয়নি!');
     return;
   }
 
-  // ড্যাশবোর্ড ও মাসিক হিসাব আপডেট
+  // ইনপুট রেন্ডার না করে শুধু ড্যাশবোর্ড আপডেট
   renderDashboard();
-  renderSheet();
 }
 
-
-  
+    
 function updateCustomCell(idx, col, val) {
   const rows = ensureSheet(state.month, state.activeHouseId);
 
@@ -1865,6 +1855,35 @@ function updateCustomCell(idx, col, val) {
 
   showToast('তথ্য সেভ হয়েছে');
 }
+
+// মোবাইল কিবোর্ডের Next বাটনে পরের ঘরে যাওয়া
+document.addEventListener('keydown', function(e) {
+  const current = e.target;
+
+  if (
+    !current.matches('#sheetBody input.cell-input') ||
+    (e.key !== 'Enter' && e.keyCode !== 13)
+  ) return;
+
+  e.preventDefault();
+
+  const inputs = Array.from(
+    document.querySelectorAll('#sheetBody input.cell-input')
+  ).filter(input => !input.disabled);
+
+  const index = inputs.indexOf(current);
+
+  if (index >= 0 && index < inputs.length - 1) {
+    inputs[index + 1].focus();
+  }
+});
+
+// কিবোর্ডে Next নির্দেশনা
+document.addEventListener('focusin', function(e) {
+  if (e.target.matches('#sheetBody input.cell-input')) {
+    e.target.setAttribute('enterkeyhint', 'next');
+  }
+});
 
 
     function downloadCurrentCSV() {
