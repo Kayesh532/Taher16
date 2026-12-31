@@ -1737,10 +1737,19 @@ function saveTenant(event) {
 
       rows.forEach((r, idx) => {
         const c = computeRow(r);
-        sumRent += (r.highlight ? 0 : c.rent);
-        sumGas += c.gas; sumGarbage += c.garbage; sumElectric += c.electric;
-        sumCurr += c.currentTotal; sumPrev += c.prevDue; sumGrand += c.grandTotal;
-        sumPaid += c.paid; sumDue += c.due;
+        // সর্বমোট হিসাব
+if (!r.highlight) {
+  sumRent += c.rent;
+  sumGas += c.gas;
+  sumGarbage += c.garbage;
+  sumElectric += c.electric;
+
+  sumCurr += c.currentTotal;
+  sumPrev += c.prevDue;
+  sumGrand += c.grandTotal;
+  sumPaid += c.paid;
+  sumDue += c.due;
+}
 
         if (q && !(String(r.room).toLowerCase().includes(q) || String(r.tenantName).toLowerCase().includes(q))) return;
 
