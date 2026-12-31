@@ -1842,9 +1842,9 @@ function updateCell(idx, field, val) {
     return;
   }
 
-  // ইনপুট রেন্ডার না করে শুধু ড্যাশবোর্ড আপডেট
-  renderDashboard();
-}
+  // হিসাব ও সর্বমোট আপডেট
+renderSheet();
+renderDashboard();
 
     
 function updateCustomCell(idx, col, val) {
