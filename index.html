@@ -1731,20 +1731,37 @@ function saveTenant(event) {
           <th>চলতি মোট</th><th>পূর্বের বাকি</th><th>সর্ব মোট</th><th>পরিশোধ</th><th>বাকি</th><th>বাকি পরিশোধ</th><th>মার্ক</th>
         </tr>
       `;
+let sumRent = 0;
+let sumGas = 0;
+let sumGarbage = 0;
+let sumElectric = 0;
+let sumCurr = 0;
+let sumPrev = 0;
+let sumGrand = 0;
+let sumPaid = 0;
+let sumDue = 0;
 
-      let sumRent = 0, sumGas = 0, sumGarbage = 0, sumElectric = 0, sumCurr = 0, sumPrev = 0, sumGrand = 0, sumPaid = 0, sumDue = 0;
+const sumCustom = {};
+customCols.forEach(col => {
+  sumCustom[col] = 0;
+});
+      
       const tbody = document.getElementById('sheetBody');
       tbody.innerHTML = '';
       const zeroBlank = v => Number(v) === 0 ? '' : Number(v);
 
       rows.forEach((r, idx) => {
         const c = computeRow(r);
-        // সর্বমোট হিসাব
+        // প্রতিটি কলামের আলাদা মোট
 if (!r.highlight) {
   sumRent += c.rent;
   sumGas += c.gas;
   sumGarbage += c.garbage;
   sumElectric += c.electric;
+
+  customCols.forEach(col => {
+    sumCustom[col] += Number(r.custom?.[col]) || 0;
+  });
 
   sumCurr += c.currentTotal;
   sumPrev += c.prevDue;
@@ -1783,22 +1800,28 @@ if (!r.highlight) {
       selectSheetRow(selectedSheetRow);
 
       document.getElementById('sheetFoot').innerHTML = `
-        <tr class="total-row">
-          <td colspan="4">সর্বমোট</td>
-          <td class="num">${sumRent.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumGas.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumGarbage.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumElectric.toLocaleString('bn-BD')}</td>
-          ${customCols.map(() => '<td></td>').join('')}
-          <td class="num">${sumCurr.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumPrev.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumGrand.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumPaid.toLocaleString('bn-BD')}</td>
-          <td class="num">${sumDue.toLocaleString('bn-BD')}</td>
-          <td colspan="2"></td>
-        </tr>
-      `;
-    }
+  <tr class="total-row">
+    <td colspan="4">সর্বমোট</td>
+
+    <td class="num">${sumRent.toLocaleString('bn-BD')}</td>
+    <td class="num">${sumGas.toLocaleString('bn-BD')}</td>
+    <td class="num">${sumGarbage.toLocaleString('bn-BD')}</td>
+    <td class="num">${sumElectric.toLocaleString('bn-BD')}</td>
+
+    ${customCols.map(col => `
+      <td class="num">
+        ${sumCustom[col].toLocaleString('bn-BD')}
+      </td>
+    `).join('')}
+
+    <td class="num">${sumCurr.toLocaleString('bn-BD')}</td>
+    <td class="num">${sumPrev.toLocaleString('bn-BD')}</td>
+    <td class="num">${sumGrand.toLocaleString('bn-BD')}</td>
+    <td class="num">${sumPaid.toLocaleString('bn-BD')}</td>
+    <td class="num">${sumDue.toLocaleString('bn-BD')}</td>
+    <td colspan="2"></td>
+  </tr>
+`;
 
     
 
