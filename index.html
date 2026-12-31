@@ -474,6 +474,13 @@
 #panel-expenses table td:nth-child(5) {
   width: 185px !important;
 }
+    #sheetFoot tr.total-row td {
+  position: static !important;
+  background: #e2e8f0 !important;
+  font-weight: 800;
+  color: #0f172a;
+}
+
   </style>
 </head>
 <body>
@@ -889,7 +896,7 @@
   <button id="sheetNextBtn" type="button" onclick="moveToNextSheetRow()" onpointerdown="event.preventDefault()">↓</button>
 
   <script>
-    const STORAGE_KEY = 'basa_vara_pwa_v1';
+    const STORAGE_KEY = 'basa_vara_pwa_v4';
     const ROW_COUNT = 140;
     const MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
 
@@ -1731,71 +1738,7 @@ function saveTenant(event) {
           <th>চলতি মোট</th><th>পূর্বের বাকি</th><th>সর্ব মোট</th><th>পরিশোধ</th><th>বাকি</th><th>বাকি পরিশোধ</th><th>মার্ক</th>
         </tr>
       `;
-let sumRent = 0;
-let sumGas = 0;
-let sumGarbage = 0;
-let sumElectric = 0;
-let sumCurr = 0;
-let sumPrev = 0;
-let sumGrand = 0;
-let sumPaid = 0;
-let sumDue = 0;
 
-const sumCustom = {};
-customCols.forEach(col => {
-  sumCustom[col] = 0;
-});
-      
-      const tbody = document.getElementById('sheetBody');
-      tbody.innerHTML = '';
-      const zeroBlank = v => Number(v) === 0 ? '' : Number(v);
-
-      rows.forEach((r, idx) => {
-        const c = computeRow(r);
-        // প্রতিটি কলামের আলাদা মোট
-if (!r.highlight) {
-  sumRent += c.rent;
-  sumGas += c.gas;
-  sumGarbage += c.garbage;
-  sumElectric += c.electric;
-
-  customCols.forEach(col => {
-    sumCustom[col] += Number(r.custom?.[col]) || 0;
-  });
-
-  sumCurr += c.currentTotal;
-  sumPrev += c.prevDue;
-  sumGrand += c.grandTotal;
-  sumPaid += c.paid;
-  sumDue += c.due;
-}
-
-        if (q && !(String(r.room).toLowerCase().includes(q) || String(r.tenantName).toLowerCase().includes(q))) return;
-
-        const tr = document.createElement('tr');
-        tr.dataset.rowIndex = idx;
-        if (r.highlight) tr.className = 'row-highlight';
-
-        tr.innerHTML = `
-          <td class="num row-selector" style="cursor:pointer;font-weight:bold;background:#dbeafe;" onclick="selectSheetRow(${idx})">${(idx + 1).toLocaleString('bn-BD')}</td>
-          <td><input class="cell-input" style="width:68px;" value="${r.room || ''}" onchange="updateCell(${idx},'room',this.value)" /></td>
-          <td><input class="cell-input" style="width:130px;" value="${r.tenantName || ''}" onchange="updateCell(${idx},'tenantName',this.value)" /></td>
-          <td><input class="cell-input" style="width:115px;" value="${r.phone || ''}" onchange="updateCell(${idx},'phone',this.value)" /></td>
-          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.rent)}" onchange="updateCell(${idx},'rent',Number(this.value)||0)" /></td>
-          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.gas)}" onchange="updateCell(${idx},'gas',Number(this.value)||0)" /></td>
-          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.garbage)}" onchange="updateCell(${idx},'garbage',Number(this.value)||0)" /></td>
-          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.electric)}" onchange="updateCell(${idx},'electric',Number(this.value)||0)" /></td>
-          ${customCols.map(col => `<td><input class="cell-input" value="${(r.custom && r.custom[col]) || ''}" onchange="updateCustomCell(${idx},'${col.replace(/'/g,"\\'")}',this.value)" /></td>`).join('')}
-          <td class="num">${showAmount(c.currentTotal)}</td>
-          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.prevDue)}" onchange="updateCell(${idx},'prevDue',Number(this.value)||0)" /></td>
-          <td class="num">${showAmount(c.grandTotal)}</td>
-          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.paid)}" onchange="updateCell(${idx},'paid',Number(this.value)||0)" /></td>
-          <td class="num">${showAmount(c.due)}</td>
-          <td><input class="cell-input cell-num" type="number" value="${zeroBlank(r.duePaid)}" onchange="updateCell(${idx},'duePaid',Number(this.value)||0)" /></td>
-          <td style="text-align:center;"><input type="checkbox" ${r.highlight ? 'checked' : ''} onchange="updateCell(${idx},'highlight',this.checked)" /></td>
-        `;
-        tbody.appendChild(tr);
-      });
 
       selectSheetRow(selectedSheetRow);
 
@@ -1871,23 +1814,19 @@ function updateCell(idx, field, val) {
 renderSheet();
 renderDashboard();
 }
-
-    
 function updateCustomCell(idx, col, val) {
   const rows = ensureSheet(state.month, state.activeHouseId);
-
   if (!rows[idx]) return;
 
   rows[idx].custom = rows[idx].custom || {};
-
   rows[idx].custom[col] = val;
 
-  // লোকাল স্টোরেজে সেভ
   if (!saveState()) {
     showToast('কাস্টম কলামের তথ্য সেভ হয়নি!');
     return;
   }
 
+  renderSheet(); // এই লাইনটি যোগ করা হলো
   showToast('তথ্য সেভ হয়েছে');
 }
 
