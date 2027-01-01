@@ -1581,20 +1581,23 @@
       customCols.forEach(col => { sumCustom[col] = 0; });
 
       rows.forEach(r => {
-        const c = computeRow(r);
-        sumRent += Number(c.rent) || 0;
-        sumGas += Number(c.gas) || 0;
-        sumGarbage += Number(c.garbage) || 0;
-        sumElectric += Number(c.electric) || 0;
-        sumCurr += Number(c.currentTotal) || 0;
-        sumPrev += Number(c.prevDue) || 0;
-        sumGrand += Number(c.grandTotal) || 0;
-        sumPaid += (Number(c.paid) || 0) + (Number(c.duePaid) || 0);
-        sumDue += Number(c.due) || 0;
-        customCols.forEach(col => {
-          sumCustom[col] += Number((r.custom && r.custom[col]) || 0);
-        });
-      });
+  const c = computeRow(r);
+  if (!r.highlight) {
+    sumRent += Number(c.rent) || 0;
+  }
+  sumGas += Number(c.gas) || 0;
+  sumGarbage += Number(c.garbage) || 0;
+  sumElectric += Number(c.electric) || 0;
+  sumCurr += Number(c.currentTotal) || 0;
+  sumPrev += Number(c.prevDue) || 0;
+  sumGrand += Number(c.grandTotal) || 0;
+  sumPaid += (Number(c.paid) || 0) + (Number(c.duePaid) || 0);
+  sumDue += Number(c.due) || 0;
+  customCols.forEach(col => {
+    sumCustom[col] += Number((r.custom && r.custom[col]) || 0);
+  });
+});
+
 
       document.getElementById('sheetFoot').innerHTML = `
         <tr class="total-row">
