@@ -1718,6 +1718,25 @@ function saveTenant(event) {
       state.activeHouseId = house.id;
       const customCols = house.customCols || [];
       const rows = ensureSheet(state.month, house.id);
+      // নিশ্চিত করবে মাসিক হিসাবে ১৪০টি রো আছে
+while (rows.length < 140) {
+  rows.push({
+    sl: rows.length + 1,
+    room: '',
+    tenantName: '',
+    phone: '',
+    rent: 0,
+    gas: 0,
+    garbage: 0,
+    electric: 0,
+    prevDue: 0,
+    paid: 0,
+    duePaid: 0,
+    duePaidNote: '',
+    highlight: false,
+    custom: {}
+  });
+}
       const q = (document.getElementById('sheetSearch').value || '').toLowerCase();
 
       document.getElementById('sheetHead').innerHTML = `
