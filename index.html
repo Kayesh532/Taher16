@@ -1770,7 +1770,7 @@ rows.forEach(r => {
   sumCurr += Number(c.currentTotal) || 0;
   sumPrev += Number(c.prevDue) || 0;
   sumGrand += Number(c.grandTotal) || 0;
-  sumPaid += Number(c.paid) || 0;
+  sumPaid += (Number(c.paid) || 0) + (Number(c.duePaid) || 0);
   sumDue += Number(c.due) || 0;
 
   customCols.forEach(col => {
